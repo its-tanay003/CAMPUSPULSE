@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, MapPin, Bookmark, CheckCircle2, AlertCircle, ArrowUpRight, Trophy } from 'lucide-react';
+import { Calendar, MapPin, Bookmark, CheckCircle2 } from 'lucide-react';
 import { CampusEvent } from '../types';
 import { useApp } from '../context/AppContext';
 
@@ -16,163 +16,107 @@ export const EventCard: React.FC<EventCardProps> = ({ event, compact = false }) 
 
   const startDate = new Date(event.start_time);
   const dateFormatted = startDate.toLocaleDateString('en-IN', {
-    weekday: 'short',
+    day: 'numeric',
     month: 'short',
-    day: 'numeric'
   });
   const timeFormatted = startDate.toLocaleTimeString('en-IN', {
-    hour: '2-digit',
-    minute: '2-digit'
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
   });
 
-  const isCompetition = event.category === 'Technology' || event.category === 'Academic' || event.title.toLowerCase().includes('hack') || event.title.toLowerCase().includes('challenge');
+  const shortCategory = event.category === 'Technology' ? 'Tech' : event.category;
 
   return (
     <article
-      className={`group cp-card overflow-hidden hover:-translate-y-1 hover:shadow-xl transition-all duration-300 flex flex-col relative ${
+      className={`group bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_12px_28px_-6px_rgba(15,23,42,0.12)] hover:-translate-y-0.5 transition-all duration-300 flex flex-col relative ${
         compact ? 'p-3.5' : 'p-0'
       }`}
     >
-      {/* Cover Image & Category Badges */}
+      {/* Cover Image with Overlaid Title & Frosted Category Pill */}
       {!compact && (
-        <div className="relative h-48 w-full bg-[#F0EDFF] overflow-hidden">
+        <Link to={`/events/${event.id}`} className="relative h-40 sm:h-44 w-full bg-[#0F172A] overflow-hidden block">
           <img
             src={event.cover_image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80'}
             alt={`Poster for ${event.title}`}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
             loading="lazy"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#11152B]/70 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/90 via-[#0F172A]/35 to-transparent pointer-events-none" />
 
-          {/* Top category chip */}
-          <div className="absolute top-3.5 left-3.5 flex gap-1.5 flex-wrap z-10">
-            <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-[#11152B] border border-[#E7E9F0] shadow-xs">
-              {event.category}
+          {/* Top-right frosted category pill */}
+          <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+            {registered && (
+              <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/90 backdrop-blur-md text-white flex items-center gap-1 shadow-xs">
+                <CheckCircle2 className="w-3 h-3" /> Registered
+              </span>
+            )}
+            <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#0F172A]/60 backdrop-blur-md text-white border border-white/20 shadow-xs">
+              {shortCategory}
             </span>
-            {isCompetition && (
-              <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#11152B] text-[#C8F169] border border-[#C8F169]/40 flex items-center gap-1 shadow-xs font-mono">
-                <Trophy className="w-3 h-3 text-[#C8F169]" /> Challenge
-              </span>
-            )}
-            {event.cost === 'Free' ? (
-              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#16A36A] text-white font-mono shadow-xs">
-                Free Pass
-              </span>
-            ) : (
-              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#5145E5] text-white font-mono shadow-xs">
-                {event.cost}
-              </span>
-            )}
           </div>
 
-          {/* Status Badge */}
-          <div className="absolute top-3.5 right-3.5 flex items-center gap-1 z-10">
-            {event.status === 'published' && (
-              <span className="bg-[#16A36A] text-white text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full shadow flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3 text-white" /> Verified
-              </span>
-            )}
-            {event.status === 'pending_review' && (
-              <span className="bg-[#E9A23B] text-white text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full shadow flex items-center gap-1">
-                <AlertCircle className="w-3 h-3 text-white" /> In Review
-              </span>
-            )}
-            {event.status === 'cancelled' && (
-              <span className="bg-[#E5484D] text-white text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full shadow">
-                Cancelled
-              </span>
-            )}
-            {event.status === 'draft' && (
-              <span className="bg-[#687087] text-white text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full shadow">
-                Draft
-              </span>
-            )}
+          {/* Overlaid bold white title at bottom-left */}
+          <div className="absolute bottom-3 left-3.5 right-3.5 z-10">
+            <span className="text-white font-extrabold text-base sm:text-lg leading-tight drop-shadow-sm line-clamp-2 block">
+              {event.title}
+            </span>
           </div>
-
-          {/* Save Action Floating on Image */}
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              toggleSaveEvent(event.id);
-            }}
-            aria-label={saved ? `Remove ${event.title} from saved schedule` : `Save ${event.title} to my schedule`}
-            aria-pressed={saved}
-            className={`absolute bottom-3.5 right-3.5 p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl shadow-md transition-all cursor-pointer z-10 ${
-              saved 
-                ? 'bg-[#5145E5] text-[#C8F169] ring-2 ring-[#5145E5]' 
-                : 'bg-white/95 backdrop-blur-md text-[#687087] hover:text-[#5145E5] border border-[#E7E9F0]'
-            }`}
-          >
-            <Bookmark className={`w-4 h-4 ${saved ? 'fill-current text-[#C8F169]' : ''}`} aria-hidden="true" />
-          </button>
-        </div>
+        </Link>
       )}
 
       {/* Body Content */}
-      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
-        <div>
-          {/* Organiser line */}
-          <div className="flex items-center gap-2 text-xs text-[#687087] mb-2 font-medium">
-            <span className="truncate">{event.organization?.name || 'Campus Chapter'}</span>
-            {event.organization?.is_verified && (
-              <span className="text-[10px] bg-[#F0EDFF] text-[#5145E5] border border-[#5145E5]/30 font-bold px-2 py-0.5 rounded-full font-mono">
-                Verified Chapter
-              </span>
-            )}
-          </div>
-
-          {/* Title with link */}
-          <h3 className="font-extrabold text-[#11152B] group-hover:text-[#5145E5] transition-colors line-clamp-2 text-base sm:text-lg leading-snug tracking-tight">
+      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+        <div className="space-y-2">
+          <h3 className="font-bold text-[#0F172A] group-hover:text-[#2563EB] transition-colors line-clamp-1 text-base leading-snug">
             <Link to={`/events/${event.id}`}>
               {event.title}
             </Link>
           </h3>
 
-          {/* Date, Time & Venue in Readable Plain Text */}
-          <div className="mt-4 space-y-2 text-xs text-[#687087]">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#5145E5] shrink-0" />
-              <span className="font-bold text-[#11152B]">{dateFormatted}</span>
-              <span className="text-[#9299AA]">·</span>
-              <span className="font-mono text-[#687087]">{timeFormatted}</span>
+          {/* Date, Time & Venue inline metadata */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#64748B] font-medium">
+            <div className="flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
+              <span>{dateFormatted} • {timeFormatted}</span>
             </div>
 
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[#5145E5] shrink-0" />
-              <span className="truncate font-medium">{event.venue?.name || 'On-campus venue'}</span>
+            <div className="flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
+              <span className="truncate max-w-[160px]">{event.venue?.name || 'On-campus venue'}</span>
             </div>
           </div>
         </div>
 
-        {/* Footer info: Registered indicator & CTA */}
-        <div className="mt-5 pt-4 border-t border-[#E7E9F0] flex items-center justify-between text-xs">
-          <div>
-            {registered ? (
-              <span className="inline-flex items-center gap-1.5 text-[#16A36A] font-bold bg-[#16A36A]/10 px-2.5 py-1 rounded-xl border border-[#16A36A]/30">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#16A36A]" /> Registered
-              </span>
-            ) : saved ? (
-              <span className="text-[#5145E5] font-bold bg-[#F0EDFF] px-2.5 py-1 rounded-xl border border-[#5145E5]/20 font-mono text-[11px]">
-                Saved in Pass Wallet
-              </span>
-            ) : (
-              <span className="text-[#9299AA] text-[11px] truncate max-w-[140px] sm:max-w-none">
-                {event.target_audience}
-              </span>
-            )}
-          </div>
-
+        {/* Bottom Action Row: Dark Navy "View Details" + Square Bookmark */}
+        <div className="flex items-center gap-2.5">
           <Link
             to={`/events/${event.id}`}
-            aria-label={`View details and registration for ${event.title}`}
-            className="text-[#5145E5] hover:text-[#4338CA] font-bold flex items-center gap-1 transition p-1.5 min-h-[36px] group-hover:translate-x-0.5"
+            className="flex-1 bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl text-center transition-all active:scale-[0.98] shadow-xs"
           >
-            <span>Passes</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            View Details
           </Link>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              toggleSaveEvent(event.id);
+            }}
+            aria-label={saved ? `Remove ${event.title} from saved events` : `Save ${event.title}`}
+            aria-pressed={saved}
+            className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all cursor-pointer shrink-0 active:scale-95 ${
+              saved
+                ? 'bg-[#EFF6FF] border-[#2563EB]/30 text-[#0F172A]'
+                : 'bg-white border-[#E2E8F0] text-[#64748B] hover:border-[#CBD5E1] hover:text-[#0F172A]'
+            }`}
+          >
+            <Bookmark className={`w-4 h-4 ${saved ? 'fill-[#0F172A] text-[#0F172A]' : ''}`} aria-hidden="true" />
+          </button>
         </div>
       </div>
     </article>
   );
 };
+
 export default EventCard;

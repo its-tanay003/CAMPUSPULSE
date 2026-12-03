@@ -1,209 +1,156 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { 
-  Compass, 
-  Calendar as CalendarIcon, 
-  Bookmark, 
-  Sparkles, 
-  AlertTriangle, 
-  ChevronRight, 
-  Clock, 
-  MapPin, 
-  CheckCircle2, 
-  Layers,
-  ArrowRight,
-  TrendingUp,
-  Filter
-} from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Search, ArrowRight, Bookmark, Calendar as CalendarIcon } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { EventCard } from '../components/EventCard';
-import { Button, EmptyState } from '../components/ui';
+import { EmptyState } from '../components/ui';
+
+const QUICK_CATEGORIES = ['All', 'Technology', 'Cultural', 'Sports', 'Workshops', 'Music', 'Academic'];
 
 export const StudentHomePage: React.FC = () => {
-  const { currentUser, events, savedEvents, isEventSaved } = useApp();
-  const [activeTab, setActiveTab] = useState<'recommended' | 'saved' | 'happening_today'>('recommended');
+  const { currentUser, events, savedEvents, searchQuery, setSearchQuery } = useApp();
+  const navigate = useNavigate();
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [localSearch, setLocalSearch] = useState(searchQuery || '');
 
   const publishedEvents = events.filter(e => e.status === 'published');
-  
-  // Student's saved events
+
   const userSavedEventIds = savedEvents
     .filter(s => s.user_id === currentUser?.id)
     .map(s => s.event_id);
-  const mySavedEvents = publishedEvents.filter(e => userSavedEventIds.includes(e.id));
 
-  // Events happening today or upcoming within next 48 hours
-  const upcomingEvents = publishedEvents.slice(0, 4);
-
-  // Recommendations based on student interests
   const userInterests = currentUser?.interests || ['Technology', 'Workshops'];
-  const recommendedEvents = publishedEvents.filter(e => 
-    userInterests.includes(e.category) || publishedEvents.indexOf(e) < 4
-  );
+
+  const filteredEvents = useMemo(() => {
+    return publishedEvents
+      .filter(e => {
+        if (selectedCategory !== 'All' && e.category !== selectedCategory) return false;
+        if (localSearch.trim() !== '') {
+          const q = localSearch.toLowerCase();
+          return (
+            e.title.toLowerCase().includes(q) ||
+            e.category.toLowerCase().includes(q) ||
+            (e.venue?.name || '').toLowerCase().includes(q) ||
+            (e.organization?.name || '').toLowerCase().includes(q)
+          );
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const aMatch = userInterests.includes(a.category) ? 1 : 0;
+        const bMatch = userInterests.includes(b.category) ? 1 : 0;
+        if (aMatch !== bMatch) return bMatch - aMatch;
+        return new Date(a.start_time).getTime() - new Date(b.start_time).getTime();
+      });
+  }, [publishedEvents, selectedCategory, localSearch, userInterests]);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSearchQuery(localSearch);
+    if (localSearch.trim()) {
+      navigate('/discover');
+    }
+  };
 
   return (
-    <div className="min-h-screen py-8 text-[#11152B]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        
-        {/* Student Welcome Header Card */}
-        <section className="bg-gradient-to-r from-[#5145E5] via-[#4338CA] to-[#11152B] rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
-          <div className="absolute right-0 top-0 w-80 h-80 bg-white/5 rounded-full blur-2xl pointer-events-none" />
-          
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#C8F169] text-xs font-mono font-bold">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Student Intelligence Hub</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-                Welcome back, {currentUser?.full_name?.split(' ')[0] || 'Student'}! 👋
-              </h1>
-              <p className="text-sm text-slate-200 max-w-xl">
-                You have <strong className="text-white font-bold">{mySavedEvents.length} active event pass(es)</strong> saved on your campus schedule. No venue collisions detected.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <Link to="/my-events">
-                <Button variant="secondary" size="md" className="gap-2 bg-white text-[#11152B] hover:bg-slate-100 border-none">
-                  <Bookmark className="w-4 h-4 text-[#5145E5]" />
-                  Pass Wallet ({mySavedEvents.length})
-                </Button>
-              </Link>
-              <Link to="/calendar">
-                <Button variant="secondary" size="md" className="gap-2 bg-white/10 hover:bg-white/20 text-white border-white/20">
-                  <CalendarIcon className="w-4 h-4 text-[#C8F169]" />
-                  My Agenda
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Dashboard Tabs & Metrics Row */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E7E9F0] pb-4">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setActiveTab('recommended')}
-              className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === 'recommended'
-                  ? 'bg-[#5145E5] text-white shadow-xs'
-                  : 'bg-[#F7F8FC] text-[#687087] hover:bg-[#F0EDFF] hover:text-[#11152B]'
-              }`}
-            >
-              Recommended For You ({recommendedEvents.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('saved')}
-              className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === 'saved'
-                  ? 'bg-[#5145E5] text-white shadow-xs'
-                  : 'bg-[#F7F8FC] text-[#687087] hover:bg-[#F0EDFF] hover:text-[#11152B]'
-              }`}
-            >
-              Saved Passes ({mySavedEvents.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('happening_today')}
-              className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === 'happening_today'
-                  ? 'bg-[#5145E5] text-white shadow-xs'
-                  : 'bg-[#F7F8FC] text-[#687087] hover:bg-[#F0EDFF] hover:text-[#11152B]'
-              }`}
-            >
-              Upcoming 48H ({upcomingEvents.length})
-            </button>
+    <div className="min-h-screen py-8 sm:py-10 text-[#0F172A]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+        {/* Hero Greeting + Quick Actions */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A] leading-tight">
+              Discover events<br className="sm:hidden" /> around you 👋
+            </h1>
+            <p className="text-sm text-[#64748B]">
+              Personalized campus happenings for <span className="font-semibold text-[#0F172A]">{currentUser?.full_name || 'Student'}</span> · {userSavedEventIds.length} saved
+            </p>
           </div>
 
-          <Link to="/discover" className="text-xs font-bold text-[#5145E5] hover:underline flex items-center gap-1">
-            <span>Explore All {publishedEvents.length} Listings</span>
-            <ChevronRight className="w-4 h-4" />
-          </Link>
+          <div className="hidden sm:flex items-center gap-2.5">
+            <Link
+              to="/my-events"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] text-xs font-bold text-[#0F172A] shadow-xs transition"
+            >
+              <Bookmark className="w-4 h-4 text-[#0F172A]" />
+              Saved ({userSavedEventIds.length})
+            </Link>
+            <Link
+              to="/calendar"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-xs font-bold text-white shadow-xs transition"
+            >
+              <CalendarIcon className="w-4 h-4" />
+              Calendar
+            </Link>
+          </div>
         </div>
 
-        {/* Main Feed Content based on Active Tab */}
-        <section>
-          {activeTab === 'recommended' && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {recommendedEvents.map(event => (
-                  <EventCard key={event.id} event={event} />
-                ))}
-              </div>
-            </div>
-          )}
+        {/* Search Input (Mockup Style) */}
+        <form onSubmit={handleSearchSubmit} className="relative max-w-2xl">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#64748B] pointer-events-none" />
+          <input
+            type="text"
+            value={localSearch}
+            onChange={(e) => setLocalSearch(e.target.value)}
+            placeholder="Search for events..."
+            className="w-full pl-12 pr-4 py-3.5 bg-[#EEF2F7] hover:bg-[#E7ECF4] focus:bg-white border border-transparent focus:border-[#CBD5E1] rounded-2xl text-sm text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition shadow-xs"
+          />
+        </form>
 
-          {activeTab === 'saved' && (
-            <div>
-              {mySavedEvents.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {mySavedEvents.map(event => (
-                    <EventCard key={event.id} event={event} />
-                  ))}
-                </div>
-              ) : (
-                <EmptyState
-                  title="No Saved Passes Yet"
-                  description="Explore campus hackathons, symposiums, and cultural events to save them into your personal agenda."
-                  actionLabel="Discover Events Now"
-                  onAction={() => window.location.href = '/discover'}
-                />
-              )}
-            </div>
-          )}
+        {/* Horizontal Category Filter Pills */}
+        <div className="flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+          {QUICK_CATEGORIES.map((cat) => {
+            const active = selectedCategory === cat;
+            const label = cat === 'Technology' ? 'Tech' : cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer active:scale-95 ${
+                  active
+                    ? 'bg-[#0F172A] text-white shadow-sm'
+                    : 'bg-white text-[#0F172A] border border-[#E2E8F0] hover:border-[#CBD5E1] hover:bg-slate-50'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
 
-          {activeTab === 'happening_today' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {upcomingEvents.map(event => (
-                <EventCard key={event.id} event={event} />
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Campus Chapter Quick Highlights */}
-        <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E7E9F0] shadow-xs space-y-4">
+        {/* Section Header: Recommended for you + See all -> */}
+        <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <div>
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#5145E5] font-bold">Community</span>
-              <h2 className="text-xl font-extrabold text-[#11152B] tracking-tight">Verified Campus Chapters</h2>
-            </div>
-            <Link to="/clubs" className="text-xs font-bold text-[#5145E5] hover:underline flex items-center gap-1">
-              <span>View All Chapters</span>
+            <h2 className="text-lg sm:text-xl font-extrabold text-[#0F172A] tracking-tight">
+              Recommended for you
+            </h2>
+            <Link
+              to="/discover"
+              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[#0F172A] hover:text-[#2563EB] transition"
+            >
+              <span>See all</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
-          <p className="text-xs text-[#687087]">
-            Connect directly with officially chartered student societies, developer circles, and arts collectives.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-            <div className="p-4 rounded-2xl bg-[#F7F8FC] border border-[#E7E9F0] space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-[#11152B]">GDG On-Campus</span>
-                <span className="text-[10px] bg-[#16A36A]/10 text-[#16A36A] font-bold px-2 py-0.5 rounded-full font-mono">Verified</span>
-              </div>
-              <p className="text-xs text-[#687087]">Google Developer Student Clubs chapter organizing hackathons and cloud tracks.</p>
+          {filteredEvents.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredEvents.map(event => (
+                <EventCard key={event.id} event={event} />
+              ))}
             </div>
-
-            <div className="p-4 rounded-2xl bg-[#F7F8FC] border border-[#E7E9F0] space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-[#11152B]">ACM Student Chapter</span>
-                <span className="text-[10px] bg-[#16A36A]/10 text-[#16A36A] font-bold px-2 py-0.5 rounded-full font-mono">Verified</span>
-              </div>
-              <p className="text-xs text-[#687087]">Association for Computing Machinery chapter hosting competitive programming challenges.</p>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-[#F7F8FC] border border-[#E7E9F0] space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-[#11152B]">Robotics & AI Society</span>
-                <span className="text-[10px] bg-[#16A36A]/10 text-[#16A36A] font-bold px-2 py-0.5 rounded-full font-mono">Verified</span>
-              </div>
-              <p className="text-xs text-[#687087]">Hands-on engineering chapter building autonomous systems and bot tournaments.</p>
-            </div>
-          </div>
-        </section>
-
+          ) : (
+            <EmptyState
+              title="No matching events"
+              description="Try switching category pills or clearing your search query."
+              actionLabel="Reset Filters"
+              onAction={() => {
+                setSelectedCategory('All');
+                setLocalSearch('');
+              }}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

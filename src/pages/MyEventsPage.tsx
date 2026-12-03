@@ -1,51 +1,43 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Bookmark, 
-  CheckCircle2, 
-  Trash2, 
-  Download, 
-  Compass, 
-  Calendar, 
-  AlertCircle, 
-  ExternalLink, 
-  ChevronRight, 
-  Info,
-  Sparkles,
+import {
+  Bookmark,
+  CheckCircle2,
+  Trash2,
+  Download,
+  ChevronLeft,
   Ticket
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { generateICS } from '../lib/icsExport';
-import { Button, Badge, EmptyState, Toast } from '../components/ui';
+import { Button, EmptyState, Toast } from '../components/ui';
 
 export const MyEventsPage: React.FC = () => {
-  const { 
-    events, 
-    savedEvents, 
-    registrations, 
-    currentUser, 
-    toggleSaveEvent 
+  const {
+    events,
+    savedEvents,
+    registrations,
+    currentUser,
+    toggleSaveEvent
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<'saved' | 'registered'>('saved');
   const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'warning' | 'error'; text: string } | null>(null);
 
-  // 1. Authenticated User Check (Signed-out fallback state)
   if (!currentUser) {
     return (
-      <div className="min-h-screen text-slate-100 py-16 px-4">
+      <div className="min-h-screen text-[#0F172A] py-16 px-4">
         <EmptyState
           icon={Bookmark}
           title="Sign In Required"
           description="Your saved event bookmarks and confirmed passes are private to your campus account. Please sign in to view your schedule."
           actionLabel="Sign In with Campus ID"
-          onAction={() => window.location.href = '/login'}
+          onAction={() => { window.location.href = '/login'; }}
         />
       </div>
     );
   }
 
-  // Filter only current user's records (strict privacy)
   const userSaved = savedEvents
     .filter(s => s.user_id === currentUser.id)
     .map(s => events.find(e => e.id === s.event_id))
@@ -59,199 +51,203 @@ export const MyEventsPage: React.FC = () => {
     }))
     .filter((item): item is { reg: typeof item.reg; event: NonNullable<typeof item.event> } => Boolean(item.event));
 
-  return (
-    <div className="min-h-screen text-slate-100 py-10 relative">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        
-        {/* Header with Segregated Switcher */}
-        <div className="glass-card rounded-3xl p-6 sm:p-8 glow-indigo relative overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-mono">
-                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                <span>Student Hub</span>
-                <span className="text-slate-500">·</span>
-                <span className="text-slate-300">{currentUser.full_name}</span>
-              </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
-                My Campus Schedule
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
-                Private personal agenda: bookmarked interests and verified admission passes.
-              </p>
-            </div>
+  const handleClearAllSaved = () => {
+    userSaved.forEach(ev => toggleSaveEvent(ev.id));
+    setToastMessage({ type: 'success', text: 'Cleared all saved events.' });
+  };
 
-            <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 text-xs font-semibold">
-              <button
-                onClick={() => setActiveTab('saved')}
-                className={`px-4 py-2 min-h-[38px] rounded-xl transition flex items-center gap-2 cursor-pointer ${
-                  activeTab === 'saved'
-                    ? 'bg-[#4F46E5] text-white shadow-md font-bold'
-                    : 'text-slate-400 hover:text-indigo-600'
-                }`}
-              >
-                <Bookmark className="w-3.5 h-3.5 text-indigo-600" />
-                Saved Bookmarks ({userSaved.length})
-              </button>
-              <button
-                onClick={() => setActiveTab('registered')}
-                className={`px-4 py-2 min-h-[38px] rounded-xl transition flex items-center gap-2 cursor-pointer ${
-                  activeTab === 'registered'
-                    ? 'bg-[#4F46E5] text-white shadow-md font-bold'
-                    : 'text-slate-400 hover:text-indigo-600'
-                }`}
-              >
-                <Ticket className="w-3.5 h-3.5 text-emerald-700" />
-                Confirmed Passes ({userRegistered.length})
-              </button>
-            </div>
+  return (
+    <div className="min-h-screen text-[#0F172A] py-8 sm:py-10">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        {/* Top Bar (Screen 6 Mockup Style) */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Link
+              to="/discover"
+              aria-label="Back to discover"
+              className="p-2 -ml-2 rounded-xl text-[#0F172A] hover:bg-white border border-transparent hover:border-[#E2E8F0] transition"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </Link>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+              Saved Events
+            </h1>
           </div>
+
+          {activeTab === 'saved' && userSaved.length > 0 && (
+            <button
+              type="button"
+              onClick={handleClearAllSaved}
+              aria-label="Clear all saved events"
+              title="Clear all saved"
+              className="p-2.5 rounded-xl bg-white border border-[#E2E8F0] text-[#64748B] hover:text-rose-600 hover:border-rose-200 transition cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
-        {/* Informational Guidance Notice */}
-        <aside aria-label="Schedule state distinction notice" className="glass-panel p-4.5 rounded-2xl text-xs text-slate-300 flex items-center gap-3 border border-slate-200">
-          <Info className="w-4 h-4 text-indigo-600 shrink-0" />
-          <span>
-            <strong className="text-white">Planning Note:</strong> Saving an event bookmarks it to your personal timeline for planning; it does not reserve admission. Use 1-Click Registration on the event page to confirm your pass.
-          </span>
-        </aside>
+        {/* Clean Pill Tabs: Saved vs Confirmed Passes */}
+        <div className="flex bg-white p-1.5 rounded-2xl border border-[#E2E8F0] text-xs font-semibold shadow-xs w-fit">
+          <button
+            type="button"
+            onClick={() => setActiveTab('saved')}
+            className={`px-4 py-2 rounded-xl transition flex items-center gap-2 cursor-pointer ${
+              activeTab === 'saved'
+                ? 'bg-[#0F172A] text-white shadow-xs font-bold'
+                : 'text-[#64748B] hover:text-[#0F172A]'
+            }`}
+          >
+            <Bookmark className="w-3.5 h-3.5" />
+            Saved ({userSaved.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('registered')}
+            className={`px-4 py-2 rounded-xl transition flex items-center gap-2 cursor-pointer ${
+              activeTab === 'registered'
+                ? 'bg-[#0F172A] text-white shadow-xs font-bold'
+                : 'text-[#64748B] hover:text-[#0F172A]'
+            }`}
+          >
+            <Ticket className="w-3.5 h-3.5" />
+            Confirmed Passes ({userRegistered.length})
+          </button>
+        </div>
 
-        {/* TAB 1: SAVED BOOKMARKS */}
+        {/* TAB 1: SAVED EVENTS (Screen 6 Mockup Card List) */}
         {activeTab === 'saved' && (
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             {userSaved.length > 0 ? (
-              userSaved.map(event => (
-                <div
-                  key={event.id}
-                  className="glass-card rounded-3xl p-5 sm:p-6 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2 text-xs text-slate-400">
-                      <Badge variant="secondary">{event.category}</Badge>
-                      <span>•</span>
-                      <span className="font-semibold text-white">{event.organization?.name}</span>
-                    </div>
+              userSaved.map(event => {
+                const start = new Date(event.start_time);
+                const dateStr = start.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+                const timeStr = start.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
 
-                    <h3 className="font-bold text-white text-base hover:text-indigo-600 transition">
-                      <Link to={`/events/${event.id}`}>{event.title}</Link>
-                    </h3>
-
-                    <div className="text-xs text-slate-400 flex flex-wrap items-center gap-3 pt-1">
-                      <span className="font-mono text-slate-300">{new Date(event.start_time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
-                      <span>·</span>
-                      <span>{event.venue?.name}</span>
-                      <span>·</span>
-                      <span className="text-indigo-600 font-mono font-semibold">{event.cost}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-200">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => {
-                        generateICS(event);
-                        setToastMessage({ type: 'success', text: 'Exported .ics calendar file.' });
-                      }}
-                      className="gap-1.5 rounded-xl text-xs"
-                    >
-                      <Download className="w-3.5 h-3.5 text-indigo-600" /> .ics
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        toggleSaveEvent(event.id);
-                        setToastMessage({ type: 'warning', text: `Removed "${event.title}" from saved bookmarks.` });
-                      }}
-                      className="gap-1.5 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-xl text-xs"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" /> Remove
-                    </Button>
-                    <Link to={`/events/${event.id}`}>
-                      <Button variant="primary" size="sm" className="gap-1 rounded-xl text-xs">
-                        Details <ChevronRight className="w-3.5 h-3.5" />
-                      </Button>
+                return (
+                  <div
+                    key={event.id}
+                    className="bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-4 shadow-xs hover:shadow-md transition-all"
+                  >
+                    <Link to={`/events/${event.id}`} className="flex items-center gap-3.5 min-w-0 flex-1 group">
+                      <img
+                        src={event.cover_image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=300&q=80'}
+                        alt={event.title}
+                        className="w-16 h-14 sm:w-20 sm:h-16 rounded-xl object-cover shrink-0 bg-[#0F172A]"
+                      />
+                      <div className="min-w-0 space-y-1">
+                        <h3 className="font-bold text-sm sm:text-base text-[#0F172A] group-hover:text-[#2563EB] transition truncate">
+                          {event.title}
+                        </h3>
+                        <p className="text-xs text-[#64748B] font-medium">
+                          {dateStr} • {timeStr}
+                        </p>
+                      </div>
                     </Link>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          generateICS(event);
+                          setToastMessage({ type: 'success', text: 'Exported .ics calendar file.' });
+                        }}
+                        aria-label={`Export ${event.title} to calendar`}
+                        title="Add to Calendar (.ics)"
+                        className="p-2.5 rounded-xl border border-[#E2E8F0] text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 transition cursor-pointer hidden sm:flex"
+                      >
+                        <Download className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          toggleSaveEvent(event.id);
+                          setToastMessage({ type: 'success', text: `Removed ${event.title} from saved events.` });
+                        }}
+                        aria-label={`Remove ${event.title} from saved`}
+                        className="p-2.5 rounded-xl hover:bg-[#EFF6FF] text-[#0F172A] transition cursor-pointer"
+                      >
+                        <Bookmark className="w-5 h-5 fill-[#0F172A] text-[#0F172A]" />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             ) : (
               <EmptyState
                 icon={Bookmark}
-                title="No saved events yet"
-                description="Save interesting workshops, hackathons, or concerts while browsing to plan your schedule and receive conflict warnings."
-                actionLabel="Explore Campus Discover"
-                onAction={() => window.location.href = '/discover'}
+                title="No Saved Events Yet"
+                description="Bookmark events from Discover to keep track of them here."
+                actionLabel="Discover Events"
+                onAction={() => { window.location.href = '/discover'; }}
               />
             )}
           </div>
         )}
 
-        {/* TAB 2: CONFIRMED REGISTRATIONS */}
+        {/* TAB 2: CONFIRMED PASSES */}
         {activeTab === 'registered' && (
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             {userRegistered.length > 0 ? (
-              userRegistered.map(({ reg, event }) => (
-                <div
-                  key={reg.id}
-                  className="glass-card rounded-3xl p-5 sm:p-6 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 border border-emerald-500/30">
-                        {reg.status}
-                      </span>
-                      <span className="text-white/20">·</span>
-                      <span className="text-slate-400 font-mono text-[11px]">Pass ID: {reg.id}</span>
-                      <span className="text-white/20">·</span>
-                      <span className="text-indigo-600 font-semibold">{event.organization?.name}</span>
-                    </div>
+              userRegistered.map(({ reg, event }) => {
+                const start = new Date(event.start_time);
+                const dateStr = start.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+                const timeStr = start.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
 
-                    <h3 className="font-bold text-white text-base hover:text-indigo-600 transition">
-                      <Link to={`/events/${event.id}`}>{event.title}</Link>
-                    </h3>
-
-                    <div className="text-xs text-slate-400 flex flex-wrap items-center gap-3 pt-1">
-                      <span className="font-mono text-slate-300">{new Date(event.start_time).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
-                      <span>·</span>
-                      <span>{event.venue?.name}</span>
-                    </div>
-
-                    {reg.notes && (
-                      <div className="mt-2.5 text-xs text-slate-300 bg-slate-100 p-3 rounded-2xl border border-slate-200">
-                        <strong className="text-white">Admission Pass Details:</strong> {reg.notes}
+                return (
+                  <div
+                    key={reg.id}
+                    className="bg-white border border-[#E2E8F0] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs"
+                  >
+                    <Link to={`/events/${event.id}`} className="flex items-center gap-3.5 min-w-0 flex-1 group">
+                      <img
+                        src={event.cover_image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=300&q=80'}
+                        alt={event.title}
+                        className="w-16 h-14 sm:w-20 sm:h-16 rounded-xl object-cover shrink-0 bg-[#0F172A]"
+                      />
+                      <div className="min-w-0 space-y-1">
+                        <div className="inline-flex items-center gap-1 text-[10px] font-bold text-[#16A36A] bg-[#16A36A]/10 px-2 py-0.5 rounded-full">
+                          <CheckCircle2 className="w-3 h-3" /> Confirmed Pass
+                        </div>
+                        <h3 className="font-bold text-sm sm:text-base text-[#0F172A] group-hover:text-[#2563EB] transition truncate">
+                          {event.title}
+                        </h3>
+                        <p className="text-xs text-[#64748B] font-medium">
+                          {dateStr} • {timeStr} · {event.venue?.name}
+                        </p>
                       </div>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-200">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => {
-                        generateICS(event);
-                        setToastMessage({ type: 'success', text: 'Downloaded .ics calendar invite.' });
-                      }}
-                      className="gap-1.5 rounded-xl text-xs"
-                    >
-                      <Download className="w-3.5 h-3.5 text-indigo-600" /> Export
-                    </Button>
-                    <Link to={`/events/${event.id}`}>
-                      <Button variant="primary" size="sm" className="gap-1 rounded-xl text-xs">
-                        Pass & Venue <ChevronRight className="w-3.5 h-3.5" />
-                      </Button>
                     </Link>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                          generateICS(event);
+                          setToastMessage({ type: 'success', text: 'Exported .ics calendar file.' });
+                        }}
+                        className="gap-1.5 rounded-xl text-xs"
+                      >
+                        <Download className="w-3.5 h-3.5" /> .ics
+                      </Button>
+                      <Link
+                        to={`/events/${event.id}`}
+                        className="px-4 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-bold hover:bg-[#1E293B] transition"
+                      >
+                        View Pass
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             ) : (
               <EmptyState
-                icon={CheckCircle2}
-                title="No confirmed event passes"
-                description="When you register for workshops or competitions with 1-click registration, your confirmed admission passes and venue entry notes will appear here."
-                actionLabel="Find Events to Attend"
-                onAction={() => window.location.href = '/discover'}
+                icon={Ticket}
+                title="No Confirmed Passes"
+                description="Register for an event with 1-Click Pass to see your confirmed tickets here."
+                actionLabel="Explore Events"
+                onAction={() => { window.location.href = '/discover'; }}
               />
             )}
           </div>
@@ -260,11 +256,12 @@ export const MyEventsPage: React.FC = () => {
 
       {toastMessage && (
         <Toast
-          type={toastMessage.type}
           message={toastMessage.text}
+          type={toastMessage.type}
           onClose={() => setToastMessage(null)}
         />
       )}
     </div>
   );
 };
+export default MyEventsPage;

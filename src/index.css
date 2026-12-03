@@ -2,27 +2,27 @@
 
 @layer base {
   :root {
-    /* Brand Color System — CampusPulse Modern Token Spec */
-    --color-primary-indigo: #5145E5;
-    --color-primary-indigo-hover: #4338CA;
-    --color-midnight-navy: #11152B;
-    --color-fresh-lime: #C8F169;
-    --color-soft-lavender: #F0EDFF;
-    --color-cloud-bg: #F7F8FC;
+    /* Brand Color System — CampusConnect / CampusPulse Clean Navy & Orange Spec */
+    --color-primary-navy: #0F172A;
+    --color-primary-navy-hover: #1E293B;
+    --color-accent-orange: #F97316;
+    --color-accent-blue: #2563EB;
+    --color-soft-blue: #EFF6FF;
+    --color-cloud-bg: #F4F7FC;
     --color-white-surface: #FFFFFF;
     
-    --color-text-main: #11152B;
-    --color-text-secondary: #687087;
-    --color-text-muted: #9299AA;
+    --color-text-main: #0F172A;
+    --color-text-secondary: #64748B;
+    --color-text-muted: #94A3B8;
     
-    --color-border-subtle: #E7E9F0;
-    --color-border-strong: #D1D5E4;
-    --color-border-focus: #5145E5;
+    --color-border-subtle: #E2E8F0;
+    --color-border-strong: #CBD5E1;
+    --color-border-focus: #2563EB;
     
     --color-success: #16A36A;
-    --color-warning: #E9A23B;
+    --color-warning: #EA580C;
     --color-error: #E5484D;
-    --color-info: #3984E8;
+    --color-info: #2563EB;
 
     /* Kinetic Spring Motion Curves */
     --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
@@ -36,9 +36,8 @@
     background-color: var(--color-cloud-bg);
     min-height: 100vh;
     background-image: 
-      radial-gradient(at 0% 0%, rgba(81, 69, 229, 0.06) 0px, transparent 48%),
-      radial-gradient(at 100% 0%, rgba(200, 241, 105, 0.08) 0px, transparent 42%),
-      radial-gradient(at 50% 100%, rgba(240, 237, 255, 0.6) 0px, transparent 50%);
+      radial-gradient(at 88% 8%, rgba(219, 234, 254, 0.55) 0px, transparent 42%),
+      radial-gradient(at 12% 92%, rgba(224, 231, 255, 0.55) 0px, transparent 45%);
     background-attachment: fixed;
     letter-spacing: -0.015em;
     overflow-x: hidden;

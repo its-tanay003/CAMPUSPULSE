@@ -18,12 +18,12 @@ export const Button: React.FC<ButtonProps> = ({
   const baseStyles = 'inline-flex items-center justify-center font-semibold rounded-2xl transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98] cursor-pointer';
 
   const variants = {
-    primary: 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm hover:shadow-md border border-indigo-600 hover:-translate-y-0.5',
-    gradient: 'bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold shadow-sm hover:shadow-md border border-indigo-600 hover:-translate-y-0.5',
-    secondary: 'bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 shadow-sm hover:border-slate-300 hover:-translate-y-0.5',
-    outline: 'bg-transparent hover:bg-indigo-50 text-indigo-600 border border-indigo-300 hover:border-indigo-600 hover:-translate-y-0.5',
-    danger: 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm border border-rose-600 hover:-translate-y-0.5',
-    ghost: 'bg-transparent hover:bg-slate-100 text-slate-600 hover:text-slate-900'
+    primary: 'bg-[#0F172A] hover:bg-[#1E293B] text-white shadow-sm hover:shadow-md border border-[#0F172A] hover:-translate-y-0.5',
+    gradient: 'bg-gradient-to-r from-[#0F172A] to-[#1E293B] hover:from-[#1E293B] hover:to-[#334155] text-white font-bold shadow-sm hover:shadow-md border border-[#0F172A] hover:-translate-y-0.5',
+    secondary: 'bg-white hover:bg-slate-50 text-[#0F172A] border border-[#E2E8F0] shadow-xs hover:border-[#CBD5E1] hover:-translate-y-0.5',
+    outline: 'bg-transparent hover:bg-[#F4F7FF] text-[#0F172A] border border-[#CBD5E1] hover:border-[#0F172A] hover:-translate-y-0.5',
+    danger: 'bg-[#E5484D] hover:bg-rose-700 text-white shadow-sm border border-[#E5484D] hover:-translate-y-0.5',
+    ghost: 'bg-transparent hover:bg-slate-100 text-[#64748B] hover:text-[#0F172A]'
   };
 
   const sizes = {

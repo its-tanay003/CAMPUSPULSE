@@ -154,33 +154,53 @@ export const EventDetailPage: React.FC = () => {
     <div className="min-h-screen text-[#11152B] py-10 relative">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
-        {/* Breadcrumb Navigation */}
+        {/* Top Navigation Bar: Back & Bookmark */}
         <div className="flex items-center justify-between">
           <Link
             to="/discover"
-            className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#687087] hover:text-[#5145E5] transition"
+            className="inline-flex items-center gap-2 text-sm font-bold text-[#0F172A] hover:text-[#2563EB] transition"
           >
-            <ChevronLeft className="w-4 h-4" /> BACK TO EVENT DIRECTORY
+            <ChevronLeft className="w-5 h-5" />
+            <span>Back</span>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             {canOrganize && (
               <Button
                 variant="secondary"
                 size="sm"
                 onClick={() => setAnnouncementModalOpen(true)}
-                className="gap-1.5 text-xs border-[#E7E9F0]"
+                className="gap-1.5 text-xs border-[#E2E8F0]"
               >
-                <Megaphone className="w-3.5 h-3.5 text-[#5145E5]" />
+                <Megaphone className="w-3.5 h-3.5 text-[#0F172A]" />
                 Post Announcement
               </Button>
             )}
 
             <button
               onClick={() => setReportModalOpen(true)}
-              className="text-xs text-[#9299AA] hover:text-rose-600 font-semibold flex items-center gap-1.5 transition cursor-pointer"
+              className="text-xs text-[#64748B] hover:text-rose-600 font-semibold flex items-center gap-1 transition cursor-pointer px-2 py-1"
             >
-              <Flag className="w-3.5 h-3.5" /> Report Issue
+              <Flag className="w-3.5 h-3.5" /> Report
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                toggleSaveEvent(event.id);
+                setToastMessage({
+                  type: 'success',
+                  text: saved ? 'Removed from saved events.' : 'Saved to your events!'
+                });
+              }}
+              aria-label={saved ? 'Remove bookmark' : 'Bookmark event'}
+              className={`w-10 h-10 rounded-xl border flex items-center justify-center transition cursor-pointer ${
+                saved
+                  ? 'bg-[#EFF6FF] border-[#93C5FD] text-[#0F172A]'
+                  : 'bg-white border-[#E2E8F0] text-[#0F172A] hover:bg-slate-50'
+              }`}
+            >
+              <Bookmark className={`w-4 h-4 ${saved ? 'fill-[#0F172A]' : ''}`} />
             </button>
           </div>
         </div>
@@ -210,102 +230,97 @@ export const EventDetailPage: React.FC = () => {
           </aside>
         )}
 
-        {/* ABOVE-THE-FOLD CARD */}
-        <div className="bg-white rounded-3xl overflow-hidden border border-[#E7E9F0] shadow-sm">
+        {/* ABOVE-THE-FOLD CARD (Screen 3 Mockup Style) */}
+        <div className="bg-white rounded-3xl overflow-hidden border border-[#E2E8F0] shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)]">
           {/* Cover Media with Gradient Overlay */}
-          <div className="relative h-64 sm:h-96 w-full bg-[#F0EDFF]">
+          <div className="relative h-64 sm:h-80 w-full bg-[#0F172A]">
             <img
               src={event.cover_image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80'}
               alt={event.title}
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#11152B]/85 via-[#11152B]/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/95 via-[#0F172A]/40 to-transparent" />
 
-            <div className="absolute bottom-6 left-6 right-6 text-white space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white/95 text-[#11152B]">
-                  {event.category}
+            <div className="absolute top-4 right-4 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#0F172A]/60 backdrop-blur-md text-white border border-white/20">
+                {event.category}
+              </span>
+              {event.cost !== 'Free' && (
+                <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#F97316] text-white">
+                  {event.cost}
                 </span>
-                <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-[#5145E5] text-white">
-                  {event.cost} Pass
-                </span>
-                {event.status === 'published' && (
-                  <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-[#16A36A] text-white flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Verified
-                  </span>
-                )}
-                {event.status === 'cancelled' && (
-                  <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-[#E5484D] text-white">
-                    Cancelled
-                  </span>
-                )}
-              </div>
+              )}
+            </div>
 
-              <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+            <div className="absolute bottom-6 left-6 right-6 text-white space-y-1.5">
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
                 {event.title}
               </h1>
+              <p className="text-xs sm:text-sm text-slate-200 line-clamp-1">
+                {event.summary || 'Build. Innovate. Compete.'}
+              </p>
+            </div>
+          </div>
 
-              <div className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-200">
-                <span>Organized by</span>
-                <Link to={`/clubs/${event.organization_id}`} className="font-bold text-white underline decoration-[#C8F169] underline-offset-4 hover:text-[#C8F169]">
-                  {event.organization?.name}
-                </Link>
-                {event.organization?.is_verified && (
-                  <span className="text-[10px] font-mono bg-[#16A36A]/20 text-[#C8F169] border border-[#C8F169]/40 font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <ShieldCheck className="w-3 h-3" /> Verified Chapter
+          {/* Two Side-by-Side Info Pills + Organized By + Action Buttons */}
+          <div className="p-6 sm:p-8 border-b border-[#E2E8F0] space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-[#F4F7FC] border border-[#E2E8F0]">
+                <Calendar className="w-5 h-5 text-[#0F172A] shrink-0" />
+                <div>
+                  <div className="font-bold text-sm text-[#0F172A]">{dateFormatted}</div>
+                  <div className="text-xs text-[#64748B]">{timeFormatted}</div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3.5 p-4 rounded-2xl bg-[#F4F7FC] border border-[#E2E8F0]">
+                <MapPin className="w-5 h-5 text-[#0F172A] shrink-0" />
+                <div>
+                  <div className="font-bold text-sm text-[#0F172A]">{event.venue?.name || 'On-campus venue'}</div>
+                  <div className="text-xs text-[#64748B]">{event.venue?.building}{event.venue?.location ? ` · ${event.venue.location}` : ''}</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Organized by */}
+            <div className="flex items-center justify-between pt-1">
+              <div className="space-y-1.5">
+                <div className="text-xs font-bold text-[#64748B] uppercase tracking-wider">Organized by</div>
+                <Link to={`/clubs/${event.organization_id}`} className="inline-flex items-center gap-2.5 group">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#FB923C] to-[#EA580C] flex items-center justify-center text-white font-bold text-xs shadow-xs">
+                    {(event.organization?.name || 'C')[0]}
+                  </div>
+                  <span className="font-bold text-sm text-[#0F172A] group-hover:text-[#2563EB] transition">
+                    {event.organization?.name}
                   </span>
-                )}
+                  {event.organization?.is_verified && (
+                    <ShieldCheck className="w-4 h-4 text-[#16A36A]" />
+                  )}
+                </Link>
               </div>
-            </div>
-          </div>
 
-          {/* Quick Schedule Grid (Date, Time, Venue) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-b border-[#E7E9F0] bg-[#F7F8FC] p-6 gap-4 text-xs sm:text-sm text-[#687087]">
-            <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-2xl bg-[#F0EDFF] border border-[#5145E5]/20 flex items-center justify-center shrink-0">
-                <Calendar className="w-5 h-5 text-[#5145E5] shrink-0" />
-              </div>
-              <div>
-                <div className="font-bold text-[#11152B]">{dateFormatted}</div>
-                <div className="text-[11px] font-mono text-[#9299AA]">Event Date</div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-2xl bg-[#F0EDFF] border border-[#5145E5]/20 flex items-center justify-center shrink-0">
-                <Clock className="w-5 h-5 text-[#5145E5] shrink-0" />
-              </div>
-              <div>
-                <div className="font-bold text-[#11152B] font-mono">{timeFormatted}</div>
-                <div className="text-[11px] font-mono text-[#9299AA]">Time Window ({event.timezone})</div>
-              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleShare}
+                className="gap-1.5 text-xs text-[#64748B] hover:text-[#0F172A]"
+              >
+                <Share2 className="w-4 h-4" /> Share
+              </Button>
             </div>
 
-            <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-2xl bg-[#F0EDFF] border border-[#5145E5]/20 flex items-center justify-center shrink-0">
-                <MapPin className="w-5 h-5 text-[#5145E5] shrink-0" />
-              </div>
-              <div>
-                <div className="font-bold text-[#11152B]">{event.venue?.name}</div>
-                <div className="text-[11px] text-[#687087]">{event.venue?.building} · {event.venue?.location}</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Primary Action Ribbon */}
-          <div className="p-6 bg-white border-b border-[#E7E9F0] flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3 flex-wrap">
-              {/* Registration CTAs */}
+            {/* Primary Stacked/Row CTAs matching Mockup */}
+            <div className="flex flex-col sm:flex-row gap-3 pt-1">
               {event.status === 'cancelled' ? (
-                <Button variant="secondary" disabled>
+                <Button variant="secondary" disabled className="flex-1 rounded-xl">
                   Registrations Inactive (Event Cancelled)
                 </Button>
               ) : isCompleted ? (
-                <Button variant="secondary" disabled>
+                <Button variant="secondary" disabled className="flex-1 rounded-xl">
                   Event Ended
                 </Button>
               ) : isPastDeadline ? (
-                <Button variant="secondary" disabled>
+                <Button variant="secondary" disabled className="flex-1 rounded-xl">
                   Registration Closed
                 </Button>
               ) : event.registration_method === 'external' ? (
@@ -313,64 +328,41 @@ export const EventDetailPage: React.FC = () => {
                   href={event.registration_url || '#'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block"
+                  className="flex-1"
                 >
-                  <Button variant="primary" className="gap-2 bg-[#5145E5] hover:bg-[#4338CA]">
+                  <Button variant="primary" className="w-full gap-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold">
                     <ExternalLink className="w-4 h-4" />
-                    Register on External Portal
+                    Register Now
                   </Button>
                 </a>
               ) : registered ? (
-                <div className="bg-[#16A36A]/10 border border-[#16A36A]/30 text-[#16A36A] font-bold px-5 py-2.5 rounded-2xl text-xs flex items-center gap-2">
+                <div className="flex-1 bg-[#16A36A]/10 border border-[#16A36A]/30 text-[#16A36A] font-bold px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#16A36A]" />
-                  Confirmed Admission Pass
+                  Registered (Pass Confirmed)
                 </div>
               ) : (
                 <Button
                   variant="primary"
                   isLoading={registering}
                   onClick={handleRegister}
-                  className="gap-2 bg-[#5145E5] hover:bg-[#4338CA] text-white font-bold"
+                  className="flex-1 gap-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold"
                 >
-                  Register for Event (1-Click Pass)
+                  Register Now
                 </Button>
               )}
 
-              {/* Bookmark Save Action */}
-              <Button
-                variant={saved ? 'primary' : 'secondary'}
-                onClick={() => {
-                  toggleSaveEvent(event.id);
-                  setToastMessage({
-                    type: 'success',
-                    text: saved ? 'Removed from your saved schedule.' : 'Saved to your personal calendar schedule!'
-                  });
-                }}
-                className={`gap-2 ${saved ? 'bg-[#5145E5] text-[#C8F169]' : 'border-[#E7E9F0]'}`}
-              >
-                <Bookmark className={`w-4 h-4 ${saved ? 'fill-current text-[#C8F169]' : 'text-[#687087]'}`} />
-                <span>{saved ? 'Saved in Pass Wallet' : 'Save Event'}</span>
-              </Button>
-
-              {/* Add to Calendar (.ics) Export */}
               <Button
                 variant="secondary"
                 onClick={() => {
                   exportEventToCalendar(event);
                   setToastMessage({ type: 'success', text: 'Downloaded .ics calendar file for Apple/Google Calendar.' });
                 }}
-                className="gap-2 border-[#E7E9F0]"
+                className="flex-1 sm:flex-none gap-2 rounded-xl border-[#E2E8F0] text-[#0F172A] font-semibold"
               >
-                <Download className="w-4 h-4 text-[#5145E5]" />
-                <span>Export .ics</span>
+                <Calendar className="w-4 h-4 text-[#0F172A]" />
+                Add to Calendar
               </Button>
             </div>
-
-            {/* Share Trigger */}
-            <Button variant="ghost" size="sm" onClick={handleShare} className="gap-2 text-[#687087] hover:text-[#5145E5]">
-              <Share2 className="w-4 h-4 text-[#5145E5]" />
-              <span>Share Event</span>
-            </Button>
           </div>
 
           {/* Section Navigation Tabs */}

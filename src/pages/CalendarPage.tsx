@@ -1,29 +1,35 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Calendar as CalendarIcon, 
-  Clock, 
-  MapPin, 
-  AlertTriangle, 
-  Bookmark, 
-  List, 
-  ChevronRight,
+import {
+  Calendar as CalendarIcon,
+  SlidersHorizontal,
   ChevronLeft,
+  ChevronRight,
   Download,
-  Sparkles,
-  Share2
+  AlertTriangle
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { detectPersonalScheduleConflicts } from '../lib/clashDetector';
-import { exportEventToCalendar, exportScheduleToCalendar } from '../lib/calendarExport';
-import { Button, Badge, Toast } from '../components/ui';
+import { exportScheduleToCalendar } from '../lib/calendarExport';
+import { Button, Toast, EmptyState } from '../components/ui';
+
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+const CATEGORY_DOT_COLORS: Record<string, string> = {
+  Technology: 'bg-blue-600',
+  Cultural: 'bg-purple-500',
+  Sports: 'bg-emerald-500',
+  Workshops: 'bg-amber-500',
+  Music: 'bg-rose-500',
+  Academic: 'bg-cyan-600',
+  Research: 'bg-indigo-600',
+};
 
 export const CalendarPage: React.FC = () => {
   const { events, savedEvents, registrations, currentUser } = useApp();
 
-  const [viewType, setViewType] = useState<'agenda' | 'week'>('agenda');
-  const [filterMode, setFilterMode] = useState<'my_agenda' | 'campus_master'>('my_agenda');
-  const [currentWeekOffset, setCurrentWeekOffset] = useState(0);
+  const [filterMode, setFilterMode] = useState<'my_agenda' | 'campus_master'>('campus_master');
+  const [showFilters, setShowFilters] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Events saved or registered by this user
@@ -33,290 +39,304 @@ export const CalendarPage: React.FC = () => {
   ]);
 
   const userScheduleEvents = events.filter(e => userEventIds.has(e.id));
-  
-  // Real personal overlap calculation
   const personalOverlaps = detectPersonalScheduleConflicts(userScheduleEvents);
 
-  // Base list depending on filterMode
-  const baseEvents = filterMode === 'my_agenda' ? userScheduleEvents : events.filter(e => e.status === 'published');
+  const baseEvents = filterMode === 'my_agenda'
+    ? userScheduleEvents
+    : events.filter(e => e.status === 'published');
 
-  // Sorted events
-  const displayedEvents = [...baseEvents].sort(
-    (a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime()
+  const sortedEvents = useMemo(
+    () => [...baseEvents].sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime()),
+    [baseEvents]
   );
 
+  // Default calendar month to the first upcoming event's month (or current month)
+  const initialDate = sortedEvents[0] ? new Date(sortedEvents[0].start_time) : new Date();
+  const [viewYear, setViewYear] = useState(initialDate.getFullYear());
+  const [viewMonth, setViewMonth] = useState(initialDate.getMonth());
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
+
+  const monthLabel = new Date(viewYear, viewMonth, 1).toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric',
+  });
+
+  // Build calendar grid cells (Monday-first)
+  const calendarDays = useMemo(() => {
+    const firstDayOfMonth = new Date(viewYear, viewMonth, 1);
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    // getDay(): 0=Sun..6=Sat -> convert to Mon=0..Sun=6
+    const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
+    const cells: (number | null)[] = [];
+    for (let i = 0; i < startOffset; i++) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+    return cells;
+  }, [viewYear, viewMonth]);
+
+  // Map day-of-month -> events in viewed month
+  const eventsByDay = useMemo(() => {
+    const map = new Map<number, typeof sortedEvents>();
+    sortedEvents.forEach(ev => {
+      const dt = new Date(ev.start_time);
+      if (dt.getFullYear() === viewYear && dt.getMonth() === viewMonth) {
+        const day = dt.getDate();
+        const existing = map.get(day) || [];
+        existing.push(ev);
+        map.set(day, existing);
+      }
+    });
+    return map;
+  }, [sortedEvents, viewYear, viewMonth]);
+
+  const displayedEvents = selectedDay
+    ? (eventsByDay.get(selectedDay) || [])
+    : sortedEvents;
+
+  const handlePrevMonth = () => {
+    setSelectedDay(null);
+    if (viewMonth === 0) {
+      setViewMonth(11);
+      setViewYear(y => y - 1);
+    } else {
+      setViewMonth(m => m - 1);
+    }
+  };
+
+  const handleNextMonth = () => {
+    setSelectedDay(null);
+    if (viewMonth === 11) {
+      setViewMonth(0);
+      setViewYear(y => y + 1);
+    } else {
+      setViewMonth(m => m + 1);
+    }
+  };
+
   return (
-    <div className="min-h-screen text-[#11152B] py-10 relative">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        
-        {/* Header Toolbar */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E7E9F0] shadow-xs relative overflow-hidden">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F0EDFF] text-[#5145E5] text-xs font-mono font-bold">
-                <Sparkles className="w-3.5 h-3.5 text-[#5145E5]" />
-                <span>Campus Master Schedule</span>
-                <span className="text-[#D1D5E4]">·</span>
-                <span className="text-[#687087]">Asia/Kolkata (IST)</span>
-              </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-[#11152B] tracking-tight mt-2">
-                Personal Calendar & Schedule
-              </h1>
-              <p className="text-xs sm:text-sm text-[#687087] mt-1 max-w-2xl leading-relaxed">
-                Inspect campus event timings, identify schedule collisions, and sync verified passes directly to Apple Calendar or Google Calendar (.ics).
-              </p>
+    <div className="min-h-screen text-[#0F172A] py-8 sm:py-10">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        {/* Header Bar (Screen 4 Mockup Style) */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center shadow-xs">
+              <CalendarIcon className="w-5 h-5 text-[#0F172A]" />
             </div>
-
-            {/* Scope Switcher & Export All */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <div className="flex bg-[#F7F8FC] p-1.5 rounded-2xl border border-[#E7E9F0] text-xs font-semibold">
-                <button
-                  onClick={() => setFilterMode('my_agenda')}
-                  className={`px-4 py-2 min-h-[38px] rounded-xl transition flex items-center gap-2 cursor-pointer ${
-                    filterMode === 'my_agenda'
-                      ? 'bg-[#5145E5] text-white shadow-xs font-bold'
-                      : 'text-[#687087] hover:text-[#11152B]'
-                  }`}
-                >
-                  <Bookmark className="w-3.5 h-3.5" />
-                  My Agenda ({userScheduleEvents.length})
-                </button>
-                <button
-                  onClick={() => setFilterMode('campus_master')}
-                  className={`px-4 py-2 min-h-[38px] rounded-xl transition flex items-center gap-2 cursor-pointer ${
-                    filterMode === 'campus_master'
-                      ? 'bg-[#5145E5] text-white shadow-xs font-bold'
-                      : 'text-[#687087] hover:text-[#11152B]'
-                  }`}
-                >
-                  <List className="w-3.5 h-3.5" />
-                  Master Feed ({events.filter(e => e.status === 'published').length})
-                </button>
-              </div>
-
-              {userScheduleEvents.length > 0 && filterMode === 'my_agenda' && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    exportScheduleToCalendar(userScheduleEvents, 'CampusPulse_My_Agenda');
-                    setToastMessage('Exported full agenda (.ics) for external calendar import.');
-                  }}
-                  className="gap-1.5 border-[#E7E9F0] text-xs"
-                >
-                  <Download className="w-3.5 h-3.5 text-[#5145E5]" /> Export All (.ics)
-                </Button>
-              )}
-            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+              Calendar
+            </h1>
           </div>
 
-          {/* Subtoolbar: Layout Mode + Controls */}
-          <div className="mt-6 pt-5 border-t border-[#E7E9F0] flex flex-wrap items-center justify-between gap-3 text-xs relative z-10">
-            <div className="flex items-center gap-2.5">
-              <span className="text-[#9299AA] font-mono text-[11px] font-bold">DISPLAY:</span>
-              <div className="flex bg-[#F7F8FC] p-1 rounded-xl border border-[#E7E9F0]">
-                <button
-                  onClick={() => setViewType('agenda')}
-                  aria-pressed={viewType === 'agenda'}
-                  className={`px-3.5 py-1.5 min-h-[36px] rounded-lg font-bold transition cursor-pointer ${
-                    viewType === 'agenda' ? 'bg-[#5145E5] text-white shadow-xs' : 'text-[#687087] hover:text-[#11152B]'
-                  }`}
-                >
-                  Agenda List
-                </button>
-                <button
-                  onClick={() => setViewType('week')}
-                  aria-pressed={viewType === 'week'}
-                  className={`hidden sm:inline-block px-3.5 py-1.5 min-h-[36px] rounded-lg font-bold transition cursor-pointer ${
-                    viewType === 'week' ? 'bg-[#5145E5] text-white shadow-xs' : 'text-[#687087] hover:text-[#11152B]'
-                  }`}
-                >
-                  Weekly View
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
+            {userScheduleEvents.length > 0 && (
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => setCurrentWeekOffset(prev => prev - 1)}
-                className="gap-1 rounded-xl border-[#E7E9F0]"
+                onClick={() => {
+                  exportScheduleToCalendar(userScheduleEvents, 'CampusPulse_My_Agenda');
+                  setToastMessage('Exported agenda (.ics) for external calendar import.');
+                }}
+                className="gap-1.5 rounded-xl border-[#E2E8F0] text-xs"
               >
-                <ChevronLeft className="w-3.5 h-3.5" /> Previous
+                <Download className="w-3.5 h-3.5 text-[#0F172A]" />
+                <span className="hidden sm:inline">Export .ics</span>
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setCurrentWeekOffset(0)}
-                className="font-bold text-[#5145E5] hover:underline"
-              >
-                Today
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setCurrentWeekOffset(prev => prev + 1)}
-                className="gap-1 rounded-xl border-[#E7E9F0]"
-              >
-                Next <ChevronRight className="w-3.5 h-3.5" />
-              </Button>
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowFilters(!showFilters)}
+              aria-label="Toggle calendar filters"
+              className={`w-10 h-10 rounded-xl border flex items-center justify-center transition cursor-pointer ${
+                showFilters
+                  ? 'bg-[#0F172A] border-[#0F172A] text-white'
+                  : 'bg-white border-[#E2E8F0] text-[#0F172A] hover:bg-slate-50'
+              }`}
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+            </button>
           </div>
         </div>
 
-        {/* PERSONAL SCHEDULING CONFLICTS ALERT */}
-        {personalOverlaps.length > 0 && filterMode === 'my_agenda' && (
-          <aside aria-label="Personal scheduling collision" className="bg-amber-50 border border-amber-200 rounded-3xl p-6 text-amber-900 shadow-xs">
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-5 h-5 text-amber-700" />
-              </div>
-              <div className="flex-1 space-y-2">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-sm text-amber-950">
-                    Schedule Overlap Warning: You have {personalOverlaps.length} conflicting event booking{personalOverlaps.length === 1 ? '' : 's'}.
-                  </h3>
-                  <span className="text-[10px] font-mono font-bold bg-amber-200/60 text-amber-900 px-2.5 py-0.5 rounded-full">
-                    Action Recommended
-                  </span>
-                </div>
-                <p className="text-xs text-amber-800 leading-relaxed">
-                  Attending overlapping sessions at the same time is not physically possible. Consider choosing your primary pass to keep attendance records accurate.
-                </p>
-
-                <div className="pt-2 space-y-2">
-                  {personalOverlaps.map((overlap, idx) => (
-                    <div key={idx} className="bg-white/90 p-3 rounded-2xl border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                      <div>
-                        <span className="font-bold text-[#11152B]">{overlap.eventA.title}</span>
-                        <span className="text-amber-800 mx-2 font-bold">conflicts with</span>
-                        <span className="font-bold text-[#11152B]">{overlap.eventB.title}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-[11px] text-amber-800 font-bold">
-                          Collision: {overlap.overlapTime}
-                        </span>
-                        <Link to={`/events/${overlap.eventA.id}`}>
-                          <Button variant="ghost" size="sm" className="text-xs text-[#5145E5]">Compare</Button>
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+        {/* Scope Switcher */}
+        {showFilters && (
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-xs animate-page-enter">
+            <div className="flex bg-[#F4F7FC] p-1 rounded-xl border border-[#E2E8F0] text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => { setFilterMode('campus_master'); setSelectedDay(null); }}
+                className={`px-4 py-2 rounded-lg transition cursor-pointer ${
+                  filterMode === 'campus_master'
+                    ? 'bg-[#0F172A] text-white shadow-xs'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
+                }`}
+              >
+                All Campus Events ({events.filter(e => e.status === 'published').length})
+              </button>
+              <button
+                type="button"
+                onClick={() => { setFilterMode('my_agenda'); setSelectedDay(null); }}
+                className={`px-4 py-2 rounded-lg transition cursor-pointer ${
+                  filterMode === 'my_agenda'
+                    ? 'bg-[#0F172A] text-white shadow-xs'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
+                }`}
+              >
+                My Agenda ({userScheduleEvents.length})
+              </button>
             </div>
-          </aside>
+
+            {selectedDay && (
+              <button
+                type="button"
+                onClick={() => setSelectedDay(null)}
+                className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
+              >
+                Show full month
+              </button>
+            )}
+          </div>
         )}
 
-        {/* AGENDA TIMELINE LIST */}
-        <div className="space-y-4">
-          {displayedEvents.length > 0 ? (
-            displayedEvents.map(event => {
-              const startDate = new Date(event.start_time);
-              const endDate = new Date(event.end_time);
-              const timeStr = `${startDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} – ${endDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`;
+        {/* Personal Overlap Warning */}
+        {personalOverlaps.length > 0 && (
+          <div className="bg-[#FEF2F2] border border-[#FECACA] rounded-2xl p-4 flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-[#EA580C] shrink-0 mt-0.5" />
+            <div className="text-xs text-[#7F1D1D]">
+              <span className="font-bold">Personal Schedule Clash Detected:</span> You have {personalOverlaps.length} overlapping event(s) in your saved/registered agenda.
+            </div>
+          </div>
+        )}
 
-              const isRegistered = registrations.some(r => r.user_id === currentUser?.id && r.event_id === event.id);
-              const isSaved = savedEvents.some(s => s.user_id === currentUser?.id && s.event_id === event.id);
+        {/* Month Grid Card (Screen 4 Mockup) */}
+        <div className="bg-white border border-[#E2E8F0] rounded-3xl p-5 sm:p-7 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)] space-y-5">
+          {/* Month Navigation */}
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={handlePrevMonth}
+              aria-label="Previous month"
+              className="p-2 rounded-xl hover:bg-[#F4F7FC] text-[#0F172A] transition cursor-pointer"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A]">
+              {monthLabel}
+            </h2>
+            <button
+              type="button"
+              onClick={handleNextMonth}
+              aria-label="Next month"
+              className="p-2 rounded-xl hover:bg-[#F4F7FC] text-[#0F172A] transition cursor-pointer"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Weekday Labels */}
+          <div className="grid grid-cols-7 text-center text-xs font-semibold text-[#64748B]">
+            {WEEKDAYS.map(day => (
+              <div key={day} className="py-1.5">{day}</div>
+            ))}
+          </div>
+
+          {/* Day Cells */}
+          <div className="grid grid-cols-7 gap-y-2 text-center">
+            {calendarDays.map((day, idx) => {
+              if (day === null) {
+                return <div key={`empty-${idx}`} className="h-10" />;
+              }
+              const hasEvents = eventsByDay.has(day);
+              const isSelected = selectedDay === day;
 
               return (
-                <div
-                  key={event.id}
-                  className="cp-card p-5 sm:p-6 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  <div className="flex items-start gap-4">
-                    {/* Date Block */}
-                    <div className="w-16 h-16 rounded-2xl bg-[#F0EDFF] border border-[#5145E5]/20 flex flex-col items-center justify-center text-center shrink-0">
-                      <span className="text-[10px] font-mono font-bold text-[#5145E5] uppercase">
-                        {startDate.toLocaleDateString('en-IN', { month: 'short' })}
-                      </span>
-                      <span className="text-xl font-mono font-black text-[#11152B] leading-none">
-                        {startDate.getDate()}
-                      </span>
-                      <span className="text-[10px] font-mono text-[#687087] font-semibold">
-                        {startDate.toLocaleDateString('en-IN', { weekday: 'short' })}
-                      </span>
-                    </div>
-
-                    {/* Event Metadata */}
-                    <div className="space-y-1.5">
-                      <div className="flex items-center gap-2 text-xs text-[#687087]">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#F7F8FC] border border-[#E7E9F0] text-[10px] font-bold text-[#11152B]">
-                          {event.category}
-                        </span>
-                        <span>•</span>
-                        <span className="font-medium text-[#11152B]">{event.organization?.name}</span>
-                        {isRegistered && (
-                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#16A36A]/10 text-[#16A36A] border border-[#16A36A]/30">
-                            Confirmed Pass
-                          </span>
-                        )}
-                        {!isRegistered && isSaved && (
-                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#F0EDFF] text-[#5145E5] border border-[#5145E5]/30">
-                            Saved in Wallet
-                          </span>
-                        )}
-                      </div>
-
-                      <h3 className="font-extrabold text-[#11152B] hover:text-[#5145E5] text-base leading-snug transition">
-                        <Link to={`/events/${event.id}`}>{event.title}</Link>
-                      </h3>
-
-                      <div className="mt-2.5 flex flex-wrap items-center gap-4 text-xs text-[#687087]">
-                        <span className="flex items-center gap-1.5 font-bold font-mono text-[#11152B]">
-                          <Clock className="w-3.5 h-3.5 text-[#5145E5]" /> {timeStr}
-                        </span>
-                        <span className="flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-[#5145E5]" /> {event.venue?.name}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex items-center gap-2 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-[#E7E9F0]">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => {
-                        exportEventToCalendar(event);
-                        setToastMessage(`Exported calendar invite for ${event.title}`);
-                      }}
-                      className="gap-1.5 rounded-xl text-xs border-[#E7E9F0]"
-                    >
-                      <Download className="w-3.5 h-3.5 text-[#5145E5]" /> Export .ics
-                    </Button>
-                    <Link to={`/events/${event.id}`}>
-                      <Button variant="primary" size="sm" className="gap-1 rounded-xl text-xs bg-[#5145E5] hover:bg-[#4338CA]">
-                        View Details <ChevronRight className="w-3.5 h-3.5" />
-                      </Button>
-                    </Link>
-                  </div>
+                <div key={day} className="flex items-center justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDay(isSelected ? null : day)}
+                    className={`w-10 h-10 rounded-full text-sm font-semibold flex items-center justify-center transition-all cursor-pointer relative ${
+                      isSelected
+                        ? 'bg-[#0F172A] text-white shadow-sm'
+                        : hasEvents
+                        ? 'bg-[#DBEAFE] text-[#1D4ED8] hover:bg-[#BFDBFE] font-bold rounded-xl'
+                        : 'text-[#0F172A] hover:bg-[#F4F7FC]'
+                    }`}
+                  >
+                    {day}
+                    {hasEvents && !isSelected && (
+                      <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[#2563EB]" />
+                    )}
+                  </button>
                 </div>
               );
-            })
-          ) : (
-            <div className="cp-card p-12 text-center">
-              <CalendarIcon className="w-12 h-12 mx-auto text-[#9299AA] mb-3" />
-              <h3 className="text-base font-bold text-[#11152B]">Your calendar schedule is clear</h3>
-              <p className="text-xs text-[#687087] max-w-sm mx-auto mt-1 leading-relaxed">
-                You haven't saved or registered for any events yet. Explore upcoming activities to build your personal agenda.
-              </p>
-              <div className="mt-5">
-                <Link to="/discover">
-                  <Button variant="primary" size="sm" className="bg-[#5145E5] hover:bg-[#4338CA]">Browse Events</Button>
-                </Link>
-              </div>
+            })}
+          </div>
+        </div>
+
+        {/* Upcoming Events List (Screen 4 Mockup) */}
+        <div className="space-y-3.5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-extrabold text-[#0F172A]">
+              {selectedDay ? `Events on ${selectedDay} ${monthLabel.split(' ')[0]}` : 'Upcoming Events'}
+            </h2>
+            {selectedDay && (
+              <button
+                type="button"
+                onClick={() => setSelectedDay(null)}
+                className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
+              >
+                View all
+              </button>
+            )}
+          </div>
+
+          {displayedEvents.length > 0 ? (
+            <div className="space-y-3">
+              {displayedEvents.map(event => {
+                const start = new Date(event.start_time);
+                const dateStr = start.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+                const timeStr = start.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+                const dotColor = CATEGORY_DOT_COLORS[event.category] || 'bg-blue-600';
+
+                return (
+                  <Link
+                    key={event.id}
+                    to={`/events/${event.id}`}
+                    className="bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 shadow-xs hover:shadow-md transition-all group"
+                  >
+                    <div className="flex items-start gap-3.5 min-w-0">
+                      <span className={`w-2.5 h-2.5 rounded-full ${dotColor} mt-1.5 shrink-0`} />
+                      <div className="min-w-0 space-y-0.5">
+                        <h3 className="font-bold text-sm sm:text-base text-[#0F172A] group-hover:text-[#2563EB] transition truncate">
+                          {event.title}
+                        </h3>
+                        <p className="text-xs text-[#64748B] font-medium">
+                          {dateStr} • {timeStr}
+                        </p>
+                        <p className="text-xs text-[#94A3B8] truncate">
+                          {event.venue?.name || 'On-campus venue'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <ChevronRight className="w-5 h-5 text-[#94A3B8] group-hover:text-[#0F172A] shrink-0 transition" />
+                  </Link>
+                );
+              })}
             </div>
+          ) : (
+            <EmptyState
+              title="No events scheduled"
+              description={selectedDay ? 'No events on this selected date.' : 'Switch to All Campus Events or explore Discover to add events.'}
+              actionLabel="Discover Events"
+              onAction={() => { window.location.href = '/discover'; }}
+            />
           )}
         </div>
       </div>
 
       {toastMessage && (
         <Toast
-          type="success"
           message={toastMessage}
+          type="success"
           onClose={() => setToastMessage(null)}
         />
       )}

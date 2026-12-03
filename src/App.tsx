@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { Navbar } from './components/Navbar';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { BrandLogo } from './components/BrandLogo';
 import { BrandedLoadingScreen } from './components/BrandedLoadingScreen';
 import { OnboardingModal } from './components/OnboardingModal';
 import { PageTransitionWrapper } from './components/PageTransitionWrapper';
@@ -53,11 +55,11 @@ export const App: React.FC = () => {
       />
 
       <BrowserRouter>
-        <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900 antialiased selection:bg-indigo-600 selection:text-white">
+        <div className="min-h-screen flex flex-col bg-[#F4F7FC] text-[#0F172A] antialiased selection:bg-[#0F172A] selection:text-white pb-16 md:pb-0">
           {/* Skip link for keyboard accessibility */}
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-indigo-600 focus:text-white focus:rounded-xl focus:shadow-2xl focus:font-bold focus:outline-none focus:ring-2 focus:ring-indigo-400 text-xs"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#0F172A] focus:text-white focus:rounded-xl focus:shadow-2xl focus:font-bold focus:outline-none focus:ring-2 focus:ring-[#2563EB] text-xs"
           >
             Skip to main content
           </a>
@@ -102,20 +104,13 @@ export const App: React.FC = () => {
           </main>
 
           {/* Accessible Footer with Complete Links (Light Theme) */}
-          <footer className="bg-white text-slate-600 text-xs py-12 border-t border-slate-200">
+          <footer className="bg-white text-[#64748B] text-xs py-12 border-t border-[#E2E8F0]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                 {/* Brand column */}
                 <div className="space-y-3 md:col-span-1">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-indigo-700 p-0.5 shadow-sm">
-                      <div className="w-full h-full bg-indigo-600 rounded-[10px] flex items-center justify-center font-black text-white text-xs">
-                        P
-                      </div>
-                    </div>
-                    <span className="text-base font-black text-slate-900">CampusPulse</span>
-                  </div>
-                  <p className="text-xs text-slate-500 leading-relaxed">
+                  <BrandLogo size="sm" />
+                  <p className="text-xs text-[#64748B] leading-relaxed">
                     Connecting students with campus happenings through clash-free scheduling and verified chapter networks.
                   </p>
                 </div>
@@ -161,11 +156,13 @@ export const App: React.FC = () => {
                 <div className="flex items-center gap-6">
                   <a href="#privacy" className="hover:text-slate-600 transition">Privacy & RLS Standards</a>
                   <a href="#terms" className="hover:text-slate-600 transition">Terms of Service</a>
-                  <span className="font-mono text-slate-500">v1.0.0-light</span>
+                  <span className="font-mono text-slate-500">v2.0-campusconnect</span>
                 </div>
               </div>
             </div>
           </footer>
+
+          <MobileBottomNav />
         </div>
       </BrowserRouter>
     </AppProvider>

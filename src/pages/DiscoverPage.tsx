@@ -153,40 +153,33 @@ export const DiscoverPage: React.FC = () => {
   const paginatedEvents = filteredEvents.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
   return (
-    <div className="min-h-screen text-slate-100 py-10 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="min-h-screen text-[#0F172A] py-8 sm:py-10 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
-        {/* Header & Search Bar Banner */}
-        <div className="glass-card rounded-3xl p-6 sm:p-8 glow-indigo relative overflow-hidden">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+        {/* Clean Header + Search + Horizontal Category Pills */}
+        <div className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-mono">
-                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                <span>Live Event Catalogue</span>
-                <span className="text-slate-500">·</span>
-                <span className="text-slate-300">Verified Chapters</span>
-              </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
-                Discover Campus Events
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight">
+                Discover events around you 👋
               </h1>
-              <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
-                Real-time searchable event catalogue across registered societies, academic wings, and campus halls.
+              <p className="text-xs sm:text-sm text-[#64748B] mt-1">
+                Search across verified university chapters, workshops, and campus venues.
               </p>
             </div>
 
             <div className="flex items-center gap-2.5">
-              <span className="text-xs font-mono text-slate-400">Active Filters:</span>
-              <span className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold border ${
+              <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${
                 activeFilterCount > 0 
-                  ? 'bg-indigo-50 text-indigo-600 border-indigo-200' 
-                  : 'bg-white/5 text-slate-400 border-slate-200'
+                  ? 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]' 
+                  : 'bg-white text-[#64748B] border-[#E2E8F0]'
               }`}>
-                {activeFilterCount} Active
+                {activeFilterCount} Filters Active
               </span>
               {activeFilterCount > 0 && (
                 <button
                   onClick={resetFilters}
-                  className="text-xs text-indigo-600 hover:underline font-mono ml-1 cursor-pointer"
+                  className="text-xs text-[#2563EB] hover:underline font-semibold cursor-pointer"
                 >
                   Clear all
                 </button>
@@ -194,10 +187,10 @@ export const DiscoverPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Search Input and Mobile Trigger */}
-          <div className="mt-6 flex flex-col sm:flex-row gap-3 relative z-10">
+          {/* Search Input & Mobile Filter Button */}
+          <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-3.5 w-5 h-5 text-slate-400 pointer-events-none" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#64748B] pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
@@ -205,15 +198,15 @@ export const DiscoverPage: React.FC = () => {
                   setSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Search by event title, description, organizing club, venue, or category..."
+                placeholder="Search for events..."
                 aria-label="Search events"
-                className="w-full pl-12 pr-11 py-3.5 bg-slate-100 border border-slate-200 rounded-2xl text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C7F36B] backdrop-blur-md transition shadow-inner"
+                className="w-full pl-12 pr-11 py-3.5 bg-[#EEF2F7] hover:bg-[#E7ECF4] focus:bg-white border border-transparent focus:border-[#CBD5E1] rounded-2xl text-sm text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search input"
-                  className="absolute right-4 top-3.5 text-slate-400 hover:text-indigo-600 rounded-full p-0.5 transition cursor-pointer"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] rounded-full p-0.5 transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -222,44 +215,47 @@ export const DiscoverPage: React.FC = () => {
 
             <Button
               variant="secondary"
-              className="sm:hidden gap-2"
+              className="lg:hidden gap-2 rounded-2xl"
               onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
               aria-expanded={mobileFilterOpen}
               aria-controls="discover-filter-sidebar"
             >
-              <Filter className="w-4 h-4 text-indigo-600" aria-hidden="true" />
-              Filter Options ({activeFilterCount})
+              <Filter className="w-4 h-4 text-[#0F172A]" aria-hidden="true" />
+              Filters ({activeFilterCount})
             </Button>
           </div>
 
-          {/* Quick Date Shortcuts Bar */}
-          <div className="mt-5 pt-4 border-t border-slate-200 flex items-center gap-2 flex-wrap text-xs relative z-10">
-            <span className="text-slate-400 font-mono flex items-center gap-1.5 mr-1 text-[11px]">
-              <Calendar className="w-3.5 h-3.5 text-indigo-600" aria-hidden="true" />
-              DATE WINDOW:
-            </span>
-            {[
-              { id: 'all', label: 'Any Date' },
-              { id: 'today', label: 'Today' },
-              { id: 'this_week', label: 'This Week' },
-              { id: 'next_7_days', label: 'Next 7 Days' }
-            ].map((d) => (
-              <button
-                key={d.id}
-                onClick={() => {
-                  setDateFilter(d.id as QuickDateFilter);
-                  setCurrentPage(1);
-                }}
-                aria-pressed={dateFilter === d.id}
-                className={`px-3.5 py-1.5 min-h-[36px] rounded-xl font-medium transition-all border cursor-pointer ${
-                  dateFilter === d.id
-                    ? 'bg-[#4F46E5] text-white border-indigo-400/50 shadow-md shadow-indigo-600/30 font-semibold'
-                    : 'bg-slate-50 text-slate-300 hover:text-indigo-600 border-slate-200 hover:border-slate-300'
-                }`}
-              >
-                {d.label}
-              </button>
-            ))}
+          {/* Horizontal Category Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            <button
+              type="button"
+              onClick={() => { setSelectedCategory('all'); setCurrentPage(1); }}
+              className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                selectedCategory === 'all'
+                  ? 'bg-[#0F172A] text-white shadow-sm'
+                  : 'bg-white text-[#0F172A] border border-[#E2E8F0] hover:border-[#CBD5E1]'
+              }`}
+            >
+              All
+            </button>
+            {CATEGORIES.map((c) => {
+              const active = selectedCategory === c;
+              const label = c === 'Technology' ? 'Tech' : c;
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => { setSelectedCategory(c); setCurrentPage(1); }}
+                  className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    active
+                      ? 'bg-[#0F172A] text-white shadow-sm'
+                      : 'bg-white text-[#0F172A] border border-[#E2E8F0] hover:border-[#CBD5E1]'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -270,26 +266,58 @@ export const DiscoverPage: React.FC = () => {
           <aside 
             id="discover-filter-sidebar"
             aria-label="Event filters"
-            className={`lg:block ${mobileFilterOpen ? 'block' : 'hidden'} space-y-6 glass-card p-6 rounded-3xl glow-indigo h-fit`}
+            className={`lg:block ${mobileFilterOpen ? 'block' : 'hidden'} space-y-5 bg-white border border-[#E2E8F0] p-6 rounded-2xl shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)] h-fit`}
           >
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200">
-              <h2 className="font-bold text-white text-sm flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-indigo-600" aria-hidden="true" />
+            <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F0]">
+              <h2 className="font-bold text-[#0F172A] text-sm flex items-center gap-2">
+                <SlidersHorizontal className="w-4 h-4 text-[#0F172A]" aria-hidden="true" />
                 Refine Catalogue
               </h2>
               {activeFilterCount > 0 && (
                 <button
                   onClick={resetFilters}
-                  className="text-xs text-indigo-600 hover:underline font-mono flex items-center gap-1.5 p-1 transition cursor-pointer"
+                  className="text-xs text-[#2563EB] hover:underline font-semibold flex items-center gap-1 p-1 transition cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /> Reset
                 </button>
               )}
             </div>
 
+            {/* Date Window */}
+            <div>
+              <label className="block text-[11px] font-bold text-[#64748B] uppercase tracking-wider mb-2">
+                Date Window
+              </label>
+              <div className="grid grid-cols-2 gap-1.5 text-xs">
+                {[
+                  { id: 'all', label: 'Any Date' },
+                  { id: 'today', label: 'Today' },
+                  { id: 'this_week', label: 'This Week' },
+                  { id: 'next_7_days', label: 'Next 7 Days' }
+                ].map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    onClick={() => {
+                      setDateFilter(d.id as QuickDateFilter);
+                      setCurrentPage(1);
+                    }}
+                    aria-pressed={dateFilter === d.id}
+                    className={`px-3 py-2 rounded-xl font-semibold transition-all border cursor-pointer ${
+                      dateFilter === d.id
+                        ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                        : 'bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A] border-[#E2E8F0]'
+                    }`}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Category Filter */}
             <div>
-              <label htmlFor="filter-cat" className="block text-xs font-mono font-bold text-slate-400 uppercase tracking-wider mb-2">
+              <label htmlFor="filter-cat" className="block text-[11px] font-bold text-[#64748B] uppercase tracking-wider mb-2">
                 Category
               </label>
               <select
@@ -299,18 +327,18 @@ export const DiscoverPage: React.FC = () => {
                   setSelectedCategory(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full text-xs p-3 bg-slate-100 text-white border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#C7F36B] transition-all cursor-pointer"
+                className="w-full text-xs p-3 bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all cursor-pointer"
               >
                 <option value="all">All Categories</option>
                 {CATEGORIES.map(c => (
-                  <option key={c} value={c} className="bg-white text-white">{c}</option>
+                  <option key={c} value={c}>{c}</option>
                 ))}
               </select>
             </div>
 
             {/* Venue Filter */}
             <div>
-              <label htmlFor="filter-venue" className="block text-xs font-mono font-bold text-slate-400 uppercase tracking-wider mb-2">
+              <label htmlFor="filter-venue" className="block text-[11px] font-bold text-[#64748B] uppercase tracking-wider mb-2">
                 Campus Venue
               </label>
               <select
@@ -320,18 +348,18 @@ export const DiscoverPage: React.FC = () => {
                   setSelectedVenue(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full text-xs p-3 bg-slate-100 text-white border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#C7F36B] transition-all cursor-pointer"
+                className="w-full text-xs p-3 bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all cursor-pointer"
               >
                 <option value="all">All Campus Venues</option>
                 {venues.map(v => (
-                  <option key={v.id} value={v.id} className="bg-white text-white">{v.name} ({v.building})</option>
+                  <option key={v.id} value={v.id}>{v.name} ({v.building})</option>
                 ))}
               </select>
             </div>
 
             {/* Organizer Filter */}
             <div>
-              <label htmlFor="filter-org" className="block text-xs font-mono font-bold text-slate-400 uppercase tracking-wider mb-2">
+              <label htmlFor="filter-org" className="block text-[11px] font-bold text-[#64748B] uppercase tracking-wider mb-2">
                 Organizing Club
               </label>
               <select
@@ -341,26 +369,26 @@ export const DiscoverPage: React.FC = () => {
                   setSelectedOrg(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full text-xs p-3 bg-slate-100 text-white border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#C7F36B] transition-all cursor-pointer"
+                className="w-full text-xs p-3 bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all cursor-pointer"
               >
                 <option value="all">All Clubs & Societies</option>
                 {organizations.map(o => (
-                  <option key={o.id} value={o.id} className="bg-white text-white">{o.name}</option>
+                  <option key={o.id} value={o.id}>{o.name}</option>
                 ))}
               </select>
             </div>
 
             {/* Admission / Cost */}
             <div>
-              <label className="block text-xs font-mono font-bold text-slate-400 uppercase tracking-wider mb-2">
+              <label className="block text-[11px] font-bold text-[#64748B] uppercase tracking-wider mb-2">
                 Admission Fee
               </label>
-              <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 text-xs font-semibold">
+              <div className="grid grid-cols-3 gap-1 bg-[#F8FAFC] p-1 rounded-xl border border-[#E2E8F0] text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => { setCostFilter('all'); setCurrentPage(1); }}
                   aria-pressed={costFilter === 'all'}
-                  className={`py-2 min-h-[36px] rounded-xl transition cursor-pointer ${costFilter === 'all' ? 'bg-[#4F46E5] text-white shadow-md' : 'text-slate-400 hover:text-indigo-600'}`}
+                  className={`py-2 rounded-lg transition cursor-pointer ${costFilter === 'all' ? 'bg-[#0F172A] text-white shadow-xs' : 'text-[#64748B] hover:text-[#0F172A]'}`}
                 >
                   All
                 </button>
@@ -368,7 +396,7 @@ export const DiscoverPage: React.FC = () => {
                   type="button"
                   onClick={() => { setCostFilter('free'); setCurrentPage(1); }}
                   aria-pressed={costFilter === 'free'}
-                  className={`py-2 min-h-[36px] rounded-xl transition cursor-pointer ${costFilter === 'free' ? 'bg-[#4F46E5] text-white shadow-md' : 'text-slate-400 hover:text-indigo-600'}`}
+                  className={`py-2 rounded-lg transition cursor-pointer ${costFilter === 'free' ? 'bg-[#0F172A] text-white shadow-xs' : 'text-[#64748B] hover:text-[#0F172A]'}`}
                 >
                   Free
                 </button>
@@ -376,7 +404,7 @@ export const DiscoverPage: React.FC = () => {
                   type="button"
                   onClick={() => { setCostFilter('paid'); setCurrentPage(1); }}
                   aria-pressed={costFilter === 'paid'}
-                  className={`py-2 min-h-[36px] rounded-xl transition cursor-pointer ${costFilter === 'paid' ? 'bg-[#4F46E5] text-white shadow-md' : 'text-slate-400 hover:text-indigo-600'}`}
+                  className={`py-2 rounded-lg transition cursor-pointer ${costFilter === 'paid' ? 'bg-[#0F172A] text-white shadow-xs' : 'text-[#64748B] hover:text-[#0F172A]'}`}
                 >
                   Paid
                 </button>
@@ -385,7 +413,7 @@ export const DiscoverPage: React.FC = () => {
 
             {/* Registration Method */}
             <div>
-              <label htmlFor="filter-reg" className="block text-xs font-mono font-bold text-slate-400 uppercase tracking-wider mb-2">
+              <label htmlFor="filter-reg" className="block text-[11px] font-bold text-[#64748B] uppercase tracking-wider mb-2">
                 Registration Type
               </label>
               <select
@@ -395,7 +423,7 @@ export const DiscoverPage: React.FC = () => {
                   setRegStatusFilter(e.target.value as any);
                   setCurrentPage(1);
                 }}
-                className="w-full text-xs p-3 bg-slate-100 text-white border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#C7F36B] transition-all cursor-pointer"
+                className="w-full text-xs p-3 bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all cursor-pointer"
               >
                 <option value="all">Any Registration Type</option>
                 <option value="open">CampusPulse 1-Click Open</option>
@@ -409,42 +437,42 @@ export const DiscoverPage: React.FC = () => {
           <main className="lg:col-span-3 space-y-6">
             
             {/* View Bar: Count, Sort Dropdown & Grid Toggle */}
-            <div className="flex items-center justify-between glass-card px-6 py-4 rounded-3xl text-xs text-slate-400">
-              <span className="font-semibold text-white flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-indigo-50 animate-pulse" />
-                Showing <span className="font-mono text-indigo-600">{filteredEvents.length}</span> {filteredEvents.length === 1 ? 'event' : 'events'}
+            <div className="flex items-center justify-between bg-white border border-[#E2E8F0] px-5 py-3.5 rounded-2xl text-xs text-[#64748B] shadow-xs">
+              <span className="font-semibold text-[#0F172A] flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
+                Showing <span className="font-bold text-[#0F172A]">{filteredEvents.length}</span> {filteredEvents.length === 1 ? 'event' : 'events'}
               </span>
 
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2">
-                  <label htmlFor="sort-events-select" className="text-slate-400 font-mono text-[11px]">SORT BY:</label>
+                  <label htmlFor="sort-events-select" className="text-[#64748B] font-semibold text-[11px] hidden sm:inline">SORT:</label>
                   <select
                     id="sort-events-select"
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as any)}
                     aria-label="Sort events"
-                    className="bg-slate-100 font-bold text-indigo-600 border border-slate-200 px-3 py-1.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#C7F36B] cursor-pointer"
+                    className="bg-[#F8FAFC] font-semibold text-[#0F172A] border border-[#E2E8F0] px-3 py-1.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 cursor-pointer"
                   >
-                    <option value="soonest" className="bg-white text-white">Chronological (Soonest)</option>
-                    <option value="recent" className="bg-white text-white">Recently Added</option>
+                    <option value="soonest">Soonest First</option>
+                    <option value="recent">Recently Added</option>
                     {currentUser?.interests && currentUser.interests.length > 0 && (
-                      <option value="recommended" className="bg-white text-white">Recommended (My Interests)</option>
+                      <option value="recommended">Recommended</option>
                     )}
                   </select>
                 </div>
 
-                <div className="hidden sm:flex items-center gap-1.5 border-l pl-3.5 border-slate-200">
+                <div className="hidden sm:flex items-center gap-1 border-l pl-3 border-[#E2E8F0]">
                   <button
                     onClick={() => setViewMode('grid')}
                     aria-label="Grid view layout"
-                    className={`p-2 rounded-xl transition cursor-pointer ${viewMode === 'grid' ? 'bg-indigo-600/30 text-indigo-600 border border-indigo-500/30' : 'text-slate-400 hover:text-indigo-600'}`}
+                    className={`p-2 rounded-xl transition cursor-pointer ${viewMode === 'grid' ? 'bg-[#0F172A] text-white' : 'text-[#64748B] hover:text-[#0F172A]'}`}
                   >
                     <Grid className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => setViewMode('list')}
                     aria-label="List view layout"
-                    className={`p-2 rounded-xl transition cursor-pointer ${viewMode === 'list' ? 'bg-indigo-600/30 text-indigo-600 border border-indigo-500/30' : 'text-slate-400 hover:text-indigo-600'}`}
+                    className={`p-2 rounded-xl transition cursor-pointer ${viewMode === 'list' ? 'bg-[#0F172A] text-white' : 'text-[#64748B] hover:text-[#0F172A]'}`}
                   >
                     <List className="w-4 h-4" />
                   </button>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldCheck, Zap } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 
 interface BrandedLoadingScreenProps {
   onFinish?: () => void;
@@ -57,11 +58,9 @@ export const BrandedLoadingScreen: React.FC<BrandedLoadingScreenProps> = ({
 
       <div className="relative z-10 flex flex-col items-center text-center px-6 max-w-sm space-y-7">
         {/* Animated Brand Emblem */}
-        <div className="relative group">
-          <div className="w-20 h-20 rounded-3xl bg-indigo-600 p-0.5 shadow-xl animate-bounce duration-1000">
-            <div className="w-full h-full bg-indigo-600 rounded-[22px] flex items-center justify-center relative overflow-hidden">
-              <Zap className="w-10 h-10 text-amber-800 fill-amber-300 filter drop-shadow-md" />
-            </div>
+        <div className="relative group flex justify-center">
+          <div className="w-20 h-20 rounded-3xl bg-white border border-[#E2E8F0] shadow-xl flex items-center justify-center animate-bounce duration-1000">
+            <BrandLogo size="lg" showWordmark={false} />
           </div>
           <span className="absolute -bottom-1 -right-1 flex h-4 w-4">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -71,24 +70,24 @@ export const BrandedLoadingScreen: React.FC<BrandedLoadingScreenProps> = ({
 
         {/* Wordmark and Tagline */}
         <div className="space-y-2">
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 flex items-center justify-center gap-1.5">
-            Campus<span className="text-indigo-600">Pulse</span>
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A] flex items-center justify-center gap-1.5">
+            CampusPulse
           </h1>
-          <p className="text-xs text-slate-500 font-medium tracking-wide">
+          <p className="text-xs text-[#64748B] font-medium tracking-wide">
             Your Campus · Your Community · Your Moments
           </p>
         </div>
 
         {/* High Precision Progress Bar */}
         <div className="w-full space-y-2.5">
-          <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200 p-0.5 shadow-inner">
+          <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-[#E2E8F0] p-0.5 shadow-inner">
             <div 
-              className="h-full bg-indigo-600 rounded-full transition-all duration-300 ease-out"
+              className="h-full bg-[#0F172A] rounded-full transition-all duration-300 ease-out"
               style={{ width: `${progress}%` }}
             />
           </div>
-          <div className="flex justify-between items-center text-[10px] font-mono font-bold tracking-wider text-slate-500">
-            <span className="text-indigo-600">{phaseText}</span>
+          <div className="flex justify-between items-center text-[10px] font-mono font-bold tracking-wider text-[#64748B]">
+            <span className="text-[#0F172A]">{phaseText}</span>
             <span>{progress}%</span>
           </div>
         </div>

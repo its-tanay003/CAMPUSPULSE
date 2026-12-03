@@ -13,8 +13,8 @@ export const Card: React.FC<CardProps> = ({
 }) => {
   return (
     <div
-      className={`glass-card rounded-3xl p-6 relative overflow-hidden ${
-        hoverable ? 'hover-lift hover:border-indigo-500/40 hover:shadow-2xl hover:shadow-indigo-950/50 cursor-pointer' : ''
+      className={`bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.05)] relative overflow-hidden ${
+        hoverable ? 'hover-lift hover:border-[#CBD5E1] hover:shadow-lg cursor-pointer' : ''
       } ${className}`}
       {...props}
     >

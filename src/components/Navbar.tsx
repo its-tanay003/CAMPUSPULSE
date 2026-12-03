@@ -19,6 +19,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { UserRole } from '../types';
 import { NotificationCenterModal } from './NotificationCenterModal';
+import { BrandLogo } from './BrandLogo';
 
 interface NavbarProps {
   onOpenOnboarding?: () => void;
@@ -44,78 +45,58 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOnboarding }) => {
         onClose={() => setNotificationsOpen(false)} 
       />
 
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl text-[#11152B] border-b border-[#E7E9F0] shadow-sm">
-        {/* Top Banner: Verification & Conflict Radar Status */}
-        <aside aria-label="Prototype demo indicator" className="bg-[#F0EDFF] border-b border-[#E7E9F0]/70 text-[#5145E5] text-xs px-4 py-1.5 flex items-center justify-between">
-          <div className="flex items-center gap-2 mx-auto text-center font-medium">
-            <span className="w-2 h-2 rounded-full bg-[#16A36A] shadow-[0_0_8px_rgba(22,163,106,0.6)] animate-pulse shrink-0" aria-hidden="true" />
-            <span className="text-[11px] sm:text-xs text-[#11152B]">
-              <strong className="text-[#5145E5] font-bold">CampusPulse Engine:</strong> Zero-clash room scheduling & verified campus chapter network.
-            </span>
-          </div>
-        </aside>
-
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl text-[#0F172A] border-b border-[#E2E8F0] shadow-xs">
         <nav aria-label="Main navigation" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           {/* Brand */}
           <div className="flex items-center gap-6">
             <Link to="/" className="flex items-center gap-2.5 group rounded-2xl p-1 transition-transform active:scale-95 active-press">
-              <div className="w-10 h-10 rounded-2xl bg-[#5145E5] p-0.5 shadow-md glow-indigo group-hover:scale-105 transition-all flex items-center justify-center">
-                <Zap className="w-5 h-5 text-[#C8F169] fill-[#C8F169]" />
-              </div>
-              <div>
-                <span className="text-xl font-black tracking-tight text-[#11152B] group-hover:text-[#5145E5] transition-colors">
-                  Campus<span className="text-[#5145E5]">Pulse</span>
-                </span>
-                <span className="hidden sm:inline-block ml-2 text-[9px] font-mono font-bold uppercase tracking-wider bg-[#F0EDFF] text-[#5145E5] px-2 py-0.5 rounded-full border border-[#5145E5]/20">
-                  Live
-                </span>
-              </div>
+              <BrandLogo size="md" />
             </Link>
 
             {/* Primary Nav Links */}
             <div className="hidden md:flex items-center gap-1.5 text-xs font-semibold">
               <Link
                 to="/home"
-                className={`px-3.5 py-2 rounded-2xl transition-all flex items-center gap-2 hover-lift ${
+                className={`px-3.5 py-2 rounded-full transition-all flex items-center gap-2 ${
                   isActive('/home') 
-                    ? 'bg-[#F0EDFF] text-[#5145E5] border border-[#5145E5]/30 shadow-xs font-bold' 
-                    : 'text-[#687087] hover:text-[#11152B] hover:bg-[#F7F8FC]'
+                    ? 'bg-[#0F172A] text-white shadow-xs font-bold' 
+                    : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#F4F7FC]'
                 }`}
               >
-                <Home className="w-4 h-4 text-[#5145E5]" />
-                Student Portal
+                <Home className="w-4 h-4" />
+                Discover Home
               </Link>
               <Link
                 to="/discover"
-                className={`px-3.5 py-2 rounded-2xl transition-all flex items-center gap-2 hover-lift ${
+                className={`px-3.5 py-2 rounded-full transition-all flex items-center gap-2 ${
                   isActive('/discover') 
-                    ? 'bg-[#F0EDFF] text-[#5145E5] border border-[#5145E5]/30 shadow-xs font-bold' 
-                    : 'text-[#687087] hover:text-[#11152B] hover:bg-[#F7F8FC]'
+                    ? 'bg-[#0F172A] text-white shadow-xs font-bold' 
+                    : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#F4F7FC]'
                 }`}
               >
-                <Compass className="w-4 h-4 text-[#5145E5]" />
-                Discover
+                <Compass className="w-4 h-4" />
+                Explore
               </Link>
               <Link
                 to="/calendar"
-                className={`px-3.5 py-2 rounded-2xl transition-all flex items-center gap-2 hover-lift ${
+                className={`px-3.5 py-2 rounded-full transition-all flex items-center gap-2 ${
                   isActive('/calendar') 
-                    ? 'bg-[#F0EDFF] text-[#5145E5] border border-[#5145E5]/30 shadow-xs font-bold' 
-                    : 'text-[#687087] hover:text-[#11152B] hover:bg-[#F7F8FC]'
+                    ? 'bg-[#0F172A] text-white shadow-xs font-bold' 
+                    : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#F4F7FC]'
                 }`}
               >
-                <Calendar className="w-4 h-4 text-[#5145E5]" />
+                <Calendar className="w-4 h-4" />
                 Calendar
               </Link>
               <Link
                 to="/clubs"
-                className={`px-3.5 py-2 rounded-2xl transition-all flex items-center gap-2 hover-lift ${
+                className={`px-3.5 py-2 rounded-full transition-all flex items-center gap-2 ${
                   isActive('/clubs') 
-                    ? 'bg-[#F0EDFF] text-[#5145E5] border border-[#5145E5]/30 shadow-xs font-bold' 
-                    : 'text-[#687087] hover:text-[#11152B] hover:bg-[#F7F8FC]'
+                    ? 'bg-[#0F172A] text-white shadow-xs font-bold' 
+                    : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#F4F7FC]'
                 }`}
               >
-                <Layers className="w-4 h-4 text-[#5145E5]" />
+                <Layers className="w-4 h-4" />
                 Chapters
               </Link>
             </div>
@@ -206,9 +187,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOnboarding }) => {
             {currentUser?.role === 'organizer' && (
               <Link
                 to="/organizer"
-                className="bg-[#5145E5] hover:bg-[#4338CA] text-white text-xs font-bold px-4 py-2 rounded-2xl flex items-center gap-1.5 transition shadow-sm active-press"
+                className="bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold px-4 py-2 rounded-full flex items-center gap-1.5 transition shadow-sm active-press"
               >
-                <PlusCircle className="w-3.5 h-3.5 text-[#C8F169]" />
+                <PlusCircle className="w-3.5 h-3.5 text-[#F97316]" />
                 Organizer Studio
               </Link>
             )}
@@ -216,9 +197,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOnboarding }) => {
             {currentUser?.role === 'admin' && (
               <Link
                 to="/admin/approvals"
-                className="bg-[#11152B] hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-2xl flex items-center gap-1.5 transition shadow-sm active-press"
+                className="bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold px-4 py-2 rounded-full flex items-center gap-1.5 transition shadow-sm active-press"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#C8F169]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#F97316]" />
                 Dean Portal
               </Link>
             )}
@@ -227,12 +208,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOnboarding }) => {
             {currentUser && (
               <Link
                 to="/my-events"
-                className="text-[#687087] hover:text-[#5145E5] p-2.5 rounded-2xl hover:bg-[#F0EDFF] transition relative border border-[#E7E9F0] active-press"
-                title="My Schedule & Saved"
+                className="text-[#64748B] hover:text-[#0F172A] p-2.5 rounded-full hover:bg-[#F4F7FC] transition relative border border-[#E2E8F0] active-press"
+                title="Saved Events"
               >
                 <Bookmark className="w-4 h-4" />
                 {savedCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#5145E5] text-white text-[9px] font-mono font-bold flex items-center justify-center shadow-xs">
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#0F172A] text-white text-[9px] font-mono font-bold flex items-center justify-center shadow-xs">
                     {savedCount}
                   </span>
                 )}
@@ -242,14 +223,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOnboarding }) => {
             {/* User Profile */}
             <Link
               to="/profile"
-              className="flex items-center gap-2.5 pl-3 border-l border-[#E7E9F0] text-xs text-[#687087] hover:text-[#11152B] active-press"
+              className="flex items-center gap-2.5 pl-3 border-l border-[#E2E8F0] text-xs text-[#64748B] hover:text-[#0F172A] active-press"
             >
-              <div className="w-8 h-8 rounded-full bg-[#F0EDFF] border border-[#5145E5]/20 flex items-center justify-center font-bold text-[#5145E5] shadow-xs">
-                <User className="w-4 h-4 text-[#5145E5]" />
+              <div className="w-9 h-9 rounded-full bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center font-bold text-xs shadow-xs">
+                {currentUser?.full_name
+                  ? currentUser.full_name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
+                  : <User className="w-4 h-4" />}
               </div>
               <div className="hidden lg:block text-left">
-                <div className="font-bold text-[#11152B] line-clamp-1">{currentUser?.full_name?.split(' ')[0]}</div>
-                <div className="text-[10px] text-[#9299AA] capitalize">{currentUser?.role}</div>
+                <div className="font-bold text-[#0F172A] line-clamp-1">{currentUser?.full_name?.split(' ')[0]}</div>
+                <div className="text-[10px] text-[#94A3B8] capitalize">{currentUser?.role}</div>
               </div>
             </Link>
           </div>
