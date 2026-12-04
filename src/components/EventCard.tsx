@@ -65,9 +65,20 @@ export const EventCard: React.FC<EventCardProps> = ({ event, compact = false }) 
         </Link>
       )}
 
-      {/* Body Content */}
+          {/* Body Content */}
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
         <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#64748B]">
+            <span className="truncate">{event.organization?.name || 'Campus Chapter'}</span>
+            <span className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+              event.cost === 'Free'
+                ? 'bg-[#ECFDF5] text-[#16A36A]'
+                : 'bg-[#FFF7ED] text-[#EA580C]'
+            }`}>
+              {event.cost}
+            </span>
+          </div>
+
           <h3 className="font-bold text-[#0F172A] group-hover:text-[#2563EB] transition-colors line-clamp-1 text-base leading-snug">
             <Link to={`/events/${event.id}`}>
               {event.title}

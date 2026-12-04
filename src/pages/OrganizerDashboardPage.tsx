@@ -385,8 +385,10 @@ export const OrganizerDashboardPage: React.FC = () => {
                 </button>
               </div>
               <StatusTimeline
-                currentStatus={selectedTimelineEvent.status}
-                approvals={approvals.filter(a => a.event_id === selectedTimelineEvent.id)}
+                status={selectedTimelineEvent.status}
+                createdAt={selectedTimelineEvent.created_at}
+                updatedAt={selectedTimelineEvent.updated_at}
+                approvalsHistory={approvals.filter(a => a.event_id === selectedTimelineEvent.id)}
               />
             </div>
           </div>

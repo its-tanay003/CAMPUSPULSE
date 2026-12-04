@@ -130,38 +130,37 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOnboarding }) => {
               </button>
             )}
 
-            {/* Role Switcher Pill */}
+            {/* Workspace Switcher Pill */}
             <div className="relative">
               <button
                 onClick={() => setRoleSwitcherOpen(!roleSwitcherOpen)}
                 aria-haspopup="menu"
                 aria-expanded={roleSwitcherOpen}
-                aria-label={`Role simulator menu. Current role: ${currentUser?.role || 'Guest'}`}
-                className="flex items-center gap-2 bg-[#F7F8FC] hover:bg-white border border-[#E7E9F0] text-xs px-3.5 py-2 min-h-[36px] rounded-full text-[#11152B] transition-all shadow-xs cursor-pointer active-press"
-                title="Switch user role for test evaluation"
+                aria-label={`Workspace menu. Current view: ${currentUser?.role || 'Guest'}`}
+                className="flex items-center gap-2 bg-[#F4F7FC] hover:bg-white border border-[#E2E8F0] text-xs px-3.5 py-2 min-h-[36px] rounded-full text-[#0F172A] transition-all shadow-xs cursor-pointer active-press"
+                title="Switch active workspace"
               >
                 <span 
                   aria-hidden="true"
                   className={`w-2 h-2 rounded-full ${
                     currentUser?.role === 'admin' 
-                      ? 'bg-purple-600 ring-2 ring-purple-600/20' 
+                      ? 'bg-purple-600' 
                       : currentUser?.role === 'organizer' 
-                      ? 'bg-[#5145E5] ring-2 ring-[#5145E5]/20' 
-                      : 'bg-[#16A36A] ring-2 ring-[#16A36A]/20'
+                      ? 'bg-[#F97316]' 
+                      : 'bg-[#16A36A]'
                   }`} 
                 />
-                <span className="font-bold capitalize">{currentUser?.role || 'Guest'} Role</span>
-                <span className="text-[10px] bg-[#E7E9F0] text-[#687087] px-1.5 py-0.5 rounded-full font-mono">Simulate</span>
+                <span className="font-bold capitalize">{currentUser?.role || 'Student'}</span>
               </button>
 
               {roleSwitcherOpen && (
                 <div 
                   role="menu"
-                  aria-label="Select simulation role"
-                  className="absolute right-0 mt-2 w-64 bg-white border border-[#E7E9F0] rounded-2xl shadow-xl py-2 z-50 text-xs animate-page-enter"
+                  aria-label="Select workspace view"
+                  className="absolute right-0 mt-2 w-56 bg-white border border-[#E2E8F0] rounded-2xl shadow-xl py-2 z-50 text-xs animate-page-enter"
                 >
-                  <div className="px-4 py-2 text-[10px] font-mono font-bold text-[#9299AA] uppercase tracking-wider border-b border-[#E7E9F0]">
-                    Role Simulator
+                  <div className="px-4 py-2 text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider border-b border-[#E2E8F0]">
+                    Switch Workspace
                   </div>
                   {(['student', 'organizer', 'admin'] as UserRole[]).map((r) => (
                     <button
@@ -171,12 +170,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenOnboarding }) => {
                         switchRole(r);
                         setRoleSwitcherOpen(false);
                       }}
-                      className={`w-full text-left px-4 py-2.5 min-h-[40px] flex items-center justify-between hover:bg-[#F0EDFF] transition cursor-pointer ${
-                        currentUser?.role === r ? 'text-[#5145E5] font-bold bg-[#F0EDFF]/60' : 'text-[#11152B]'
+                      className={`w-full text-left px-4 py-2.5 min-h-[40px] flex items-center justify-between hover:bg-[#EFF6FF] transition cursor-pointer ${
+                        currentUser?.role === r ? 'text-[#2563EB] font-bold bg-[#EFF6FF]/60' : 'text-[#0F172A]'
                       }`}
                     >
-                      <span className="capitalize">{r} Persona</span>
-                      {currentUser?.role === r && <CheckCircle2 className="w-4 h-4 text-[#5145E5]" aria-hidden="true" />}
+                      <span className="capitalize">{r === 'admin' ? 'Dean / Admin' : `${r} View`}</span>
+                      {currentUser?.role === r && <CheckCircle2 className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />}
                     </button>
                   ))}
                 </div>

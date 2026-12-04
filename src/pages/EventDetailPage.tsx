@@ -257,7 +257,7 @@ export const EventDetailPage: React.FC = () => {
                 {event.title}
               </h1>
               <p className="text-xs sm:text-sm text-slate-200 line-clamp-1">
-                {event.summary || 'Build. Innovate. Compete.'}
+                {event.description || 'Build. Innovate. Compete.'}
               </p>
             </div>
           </div>
